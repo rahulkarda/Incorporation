@@ -42,3 +42,18 @@ vector < pair < int, int>> v_p = {{1,2}, {2,3}, {3,4}};
     for (it = v_p.begin(); it != v_p.end(); ++it) {
         cout << (*it).first << " " << (*it).second << endl;
     }
+    for (it = v_p.begin(); it != v_p.end(); ++it) {
+        cout << it->first << " " << it->second << endl;
+    }
+
+### (*it).first == it->first
+
+### Iterator functions common for all standard containers in C++, including:
+[set / multiset / unordered_set / unordered_multiset
+map / multimap / unordered_map / unordered_multimap
+vector, deque, list, array, etc]
+
+.begin() -> Returns an iterator pointing to the first element of the set
+.end()  -> Returns an iterator pointing next to the last element of the set
+.rbegin() -> Returns a reverse iterator pointing to the last element of the set
+.rend() -> Returns a reverse iterator pointing before the first element of the set

@@ -1,0 +1,307 @@
+# System Design (Gaurav Sen Playlist Notes) 
+
+### How to start with distributed systems?
+1: Vertical scaling: Optimise precision and increase throughput with the same resources 
+2: Preprocessing (e.g cron job) : prepare before hand during non-peak hours 
+3: Backups: Keep backups and avoid single point of failure 
+4: Horizontal scaling: Get more resources 
+5: Microservice architecture 
+6: Distributed system (partioning)
+7: Load distribution 
+8: Decoupling 
+9: Logging and Metrics (Analytics, Auditing, Reporting, ML)
+10: Extensible
+
+## Pizza Delivery System
+
+### High Level Design (System-level, architecture, modules, flow)
+1. Order overload -> More recruitment
+2. Complexity -> Seperation of Concerns
+3. Mishaps -> Fault Tolerance
+4. User App, Restaurant System, Order Management, Delivery Partner System, Payment System, Notification System, Database
+
+### Low Level Design (Class-level, code structure, functions, Data structures)
+1. Classes: User, Order, Pizza, Cart, DeliveryAgent, Payment
+2. Functions: placeOrder(), assignDelivery(), calculatePrice()
+3. DB tables & fields
+4. APIs & method logic
+
+HLD = WHAT & HOW modules connect
+LLD = HOW code is written inside modules
+
+## Horizontal vs Vertical Scaling
+Horizontal Scaliing (Multiple servers)
+1. Load Balancing Required
+2. Resilient
+3. Network call (RPC - Remote Procedure Call) (slow)
+4. Data Inconsistency
+5. Scales well as users increase
+
+Vertical Scaliing (Single server)
+1. No load balancing
+2. Single point of failure
+3. Inter process communication (fast)
+4. Consistent
+5. Hardware Limit
+
+## Load Balancing (Consistent Hashing)
+Load balancing distributes requests across servers.
+You can use `hash(r_id) % n_servers` to get the server index for a request `r_id`.
+Drawback: if you add an extra server `n_servers` changes and `r_id` will end up on a different server. This is bad because often we want to map requests with the same ids consistently to the same servers (there could e.g. be cached data there that we want to reuse)
+
+### Consistent Hashing
+Consistent hashing is a load-balancing technique designed to minimize remapping of keys (requests, user IDs, cache keys, etc.) when the number of servers changes.
+Consistent hashing hashes with a constant denominator `M`, e.g. `hash(r_id) % M`, and then maps the resulting integer onto a server index. Each server has a range of integers that map to their index.
+So that if an extra server is added, the hashing function stays the same, and one can then change the range-to-server-index mapping slightly so that it remains likely that an `r_id` gets mapped to the same server as before the server addition.
+
+### Where consistent hashing is used
+Distributed caches → Memcached, Redis Cluster
+Databases → Cassandra, DynamoDB
+CDNs
+Load balancers
+Sharded systems
+
+## Core idea of consistent hashing
+When a server is added or removed, only a small fraction of keys should move.
+Instead of hashing directly to a server index, consistent hashing:
+Hashes both keys and servers into the same hash space
+Assigns each key to the nearest server in that space
+
+### Hash ring (intuition)
+Imagine a circle (0 → M−1) → hash ring
+Servers are placed on the ring using:
+hash(server_id)
+Requests/keys are placed using:
+hash(key)
+A key is assigned to the next server clockwise
+0 ───────────────► M
+|                 |
+|   S1      S2    |
+|        K        |
+|                 |
+◄─────────────────
+
+### What happens when a server is added?
+New server occupies one position on the ring
+It only steals keys from its immediate predecessor
+Most keys stay on the same server
+Key movement ≈ 1 / number_of_servers
+
+### What happens when a server is removed?
+Only the keys assigned to that server move
+They go to the next server on the ring
+
+## What is a Message Queue and Where is it used?
+Messaging Queues are widely used in asynchronous systems. Message processing in an asynchronous fashion allows the client to relieve itself from waiting for a task to complete and, hence, can do other jobs during that time. It also allows a server to process its jobs in the order it wants to.
+
+Messaging Queues provide useful features such as persistence, routing, and task management. We will be discussing the benefits of a message queue in future videos.
+
+A system having a message queue can move to higher-level requirements while abstracting implementation details of message delivery and event handling to the messaging queue.
+
+The 'queue' is just a name for this data structure. In practice, it could be storing messages using any policy. Some examples of message queues are Kafka and RabbitMQ. They are widely used for various purposes, such as command query request segregation (CQRS) and event sourcing.
+
+## Microservice vs Monolith
+Microservices are a hot topic in system design interviews. It is important to know why we use them instead of monolithic systems. The short answer is Scalability. The detailed one would be:
+
+Advantages:
+1) The microservice architecture is easier to reason about/design for a complicated system.
+2) They allow new members to train for shorter periods and have less context before touching a system.
+3) Deployments are fluid and continuous for each service.
+4) They allow decoupling service logic on the basis of business responsibility
+5) They are more available as a single service having a bug does not bring down the entire system. This is called a single point of failure.
+6) Individual services can be written in different languages.
+7) The developer teams can talk to each other through API sheets instead of working on the same repository, which requires conflict resolution.
+8) New services can be tested easily and individually. The testing structure is close to unit testing compared to a monolith.
+
+Microservices are at a disadvantage to Monoliths in some cases. Monoliths are favorable when:
+1) The technical/developer team is very small
+2) The service is simple to think of as a whole.
+3) The service requires very high efficiency, where network calls are avoided as much as possible.
+4) All developers must have a context of all services.
+
+## Sharding
+Sharding a database is a common scalability strategy for designing server-side systems. The server-side system architecture uses concepts like sharding to make systems more scalable, reliable, and performant.
+
+Sharding is the horizontal partitioning of data according to a shard key. This shard key determines which database the entry to be persisted is sent to. Some common strategies for this are reverse proxies.
+
+Database interviews ask for concepts like sharding to make databases more performant and available. This makes horizontal partitioning a logical choice.
+
+Sharding is basically a hiearchical way to index databases.
+One problem is that you have to split the database somehow. What do you split on?
+You only shard shards when the shard grow too big.
+
+## Caching
+Caching is an amazingly effective technique to reduce latency. It helps build scalable, distributed systems. 
+Benefits of a cache:
+
+1. Saves network calls
+2. Avoids repeated computations
+3. Reduces DB load
+
+Drawbacks of a cache:
+1. Can be expensive to host
+2. Potential thrashing
+3. Eventual consistency
+
+Cache Write Policies:
+1. Write-through
+2. Write-back
+3. Write-around
+
+Cache Replacement Policies:
+1. LRU
+2. LFU
+3. Segmented LRU
+
+Cache Placement:
+1. Client-Side Cache (Browser, Mobile)
+2. CDN
+3. Load Balancer
+4. Application-Level Cache - Inside app servers
+5. Distributed Cache (Most Important) - Between application and database (Redis, Memcache)
+6. DB Cache 
+
+## Single Point of Failure (SPOF)
+A single point of failure(SPOF) in computing is a critical point in the system whose failure can take down the entire system. A lot of resources and time is spent on removing single points of failure in an architecture/design. 
+
+### Common SPOFs
+Coordinators, proxies, load balancers
+Databases (single primary)
+Auth / config services
+
+### How to Reduce SPOF
+Redundancy → multiple instances
+Replication → copy data across nodes
+Failover & backups → quick recovery
+Load balancing → no single node dependency
+Horizontal scaling → add machines
+Partitioning → split data/workload
+Multi-region deployment → survive data-center/region failures
+
+### Important Notes
+Prefer stateless services
+Use health checks & auto-failover
+Multi-region setups often relax strong consistency (CAP theorem)
+
+## CDN
+Content Delivery Networks are a bunch of servers spread across the globe to serve information. These networks are available on rent to deliver static content quickly to nearby users.
+
+Some examples of CDNs are Amazon CloudFront and the Akamai CDN. They are (relatively) cheap to rent and have high availability. They also provide pluggable algorithms to invalidate and fetch data.
+
+### CDN Servers
+Network of geo-distributed servers
+Serves static content from locations close to users
+Rented services (e.g., CloudFront, Akamai)
+
+### Why CDNs are Used
+Reduce latency
+Decrease load on origin servers
+Improve availability & reliability
+Faster content delivery to global users
+
+### Basic Idea
+Cache content at edge servers
+User requests served from nearest edge
+Fetch from origin only on cache miss
+
+### Problems with Centralized Caching
+High latency for distant users
+Single point of failure
+Network congestion
+Localized Geo-Distributed Cache
+Multiple cache nodes across regions
+Requests routed to nearest location
+
+## Publisher Subscriber Model
+Microservices benefit from loose data coupling, which is provided by a publish subscribe model. In this model, events are produced by a publishing service and consumed by downstream services.
+
+Designing the micro service interactions involves event handling and consistency checks. We look into a pub-sub architecture to evaluate it's advantages and disadvantages compared to a request response architecture.
+
+This type of architecture relies on message queues to ensure event passing. An example would be rabbitMQ or Kafka. The architecture is common in real life scenarios and interviews.
+
+If there is no strong consistency guarantee to made for transactions, an event model is good to use in microservices. Here are the main advantages:
+1) Decouples a system's services.
+2) Easily add subscribers and publishers without informing the other.
+3) Converts multiple points of failure to single point of failure.
+4) Interaction logic can be moved to services/ message broker.
+
+Disadvantages:
+1) An extra layer of interaction slows services
+2) Cannot be used in systems requiring strong consistency of data
+3) Additional cost to team for redesigning, learning and maintaining the message queues.
+
+This model provides the basis for event driven systems
+
+## Event Driven Systems
+Event-driven systems produce, pass, and persist events.
+They evolved from the publisher–subscriber model.
+Events are immutable and can be replayed to rebuild system state.
+Event replay allows systems to recover and self-heal after failures.
+
+### Reliability and Messaging
+Idempotency and retry mechanisms reduce transaction failures.
+Messages can be retried until:
+The receiver processes the event
+An acknowledgment is received
+Message queues handle event persistence and retries.
+
+### Event Sourcing and CQRS
+Event-driven architecture is closely related to:
+Event Sourcing
+CQRS
+System state is derived by replaying stored events rather than storing mutable state.
+
+### Advantages
+Loose coupling between services.
+Services can independently subscribe to events.
+Easy to extend functionality by adding new consumers.
+Developers can focus on business logic.
+
+### Disadvantages
+Hard to trace and reason about request flow.
+Publishers are unaware of all event consumers.
+Debugging and monitoring can be complex.
+
+### Use Cases
+Distributed systems like version control (Git) and gaming platforms
+Systems requiring scalability, resilience, and asynchronous processing
+
+## NoSQL Databases
+NoSQL is a popular database storage model.
+Data is commonly stored as key–value pairs.
+Compared with RDBMS (SQL-based systems), NoSQL focuses on scalability and flexibility.
+Cassandra is often used as an example of NoSQL architecture.
+
+### Key Features
+Sharding enables horizontal scaling by distributing data across nodes.
+Redundancy improves fault tolerance and availability.
+Load balancing distributes traffic evenly across the cluster.
+Compaction optimizes storage and read performance.
+Designed to handle large-scale, distributed workloads efficiently.
+
+### Advantages
+High scalability and availability
+Handles large volumes of data and traffic
+Flexible schema design
+
+### Disadvantages
+Limited support for complex transactions
+Weaker consistency guarantees compared to RDBMS
+More complex data modeling and operations
+
+### SSTable (Sorted String Table):
+Immutable data files where Cassandra stores persisted data on disk.
+Each SSTable contains sorted key-value pairs.
+
+## API Design
+An API is a documented way for external consumers to interact with your code, specifying parameters, return types, and possible errors.
+Misnaming APIs or adding unnecessary parameters can lead to confusion and poor API design.
+Additional parameters in API calls can be acceptable for optimization purposes, especially when performance is a critical concern.
+Design API errors based on common expectations and the responsibilities of your service. Avoid returning generic errors for all cases.
+Plan the routing and actions of your API carefully to ensure clarity and prevent ambiguity in the API calls.
+Avoid side effects in API calls; keep the actions focused on a single responsibility and ensure atomicity when necessary.
+Break down large responses using pagination or fragmentation to maintain efficiency and prevent overwhelming the network.
+Consider data consistency needs; decide if perfect consistency is crucial or if slight delays or cached responses are acceptable for certain use cases.
+
+
+

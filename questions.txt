@@ -1,0 +1,7 @@
+Medium - 
+Integer Manipulation - 
+https://codeforces.com/contest/1102/problem/A
+https://codeforces.com/problemset/problem/610/A
+Arrays - 
+https://www.hackerearth.com/practice/data-structures/arrays/1-d/practice-problems/algorithm/count-valid-pairs-2-da02a8f2/
+https://www.hackerearth.com/practice/algorithms/searching/linear-search/practice-problems/algorithm/make-an-array-85abd7ad/

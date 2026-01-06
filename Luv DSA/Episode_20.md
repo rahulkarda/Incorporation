@@ -36,4 +36,14 @@ vector < map < int, set int >>
 ### Functors
 Classes which can act as functions
 
+## Default Sorting in C++ STL Containers
+map — sorts keys in ascending order by default.
+set — sorts elements in ascending order by default.
+multiset — also sorts in ascending order by default.
 
+### How to change sorting order?
+Use custom comparators like greater<T> for descending order.
+
+### Example:
+map < int, string, greater < int >> descendingMap;  // keys sorted descending
+set < int, greater < int >> descendingSet;          // elements sorted descending

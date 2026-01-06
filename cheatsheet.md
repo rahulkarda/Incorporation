@@ -125,3 +125,8 @@ Works with negative numbers
 | `freq[x]`   | count of x | existence, duplicates |
 | `prefix[x]` | count ≤ x  | range queries, rank   |
 
+## Descending Map Trick (greater<int>)
+Keys sorted in descending order instead of default ascending
+map < int, ValueType, greater < int >> m; 
+
+

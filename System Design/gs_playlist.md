@@ -303,5 +303,64 @@ Avoid side effects in API calls; keep the actions focused on a single responsibi
 Break down large responses using pagination or fragmentation to maintain efficiency and prevent overwhelming the network.
 Consider data consistency needs; decide if perfect consistency is crucial or if slight delays or cached responses are acceptable for certain use cases.
 
+## Tinder Architecture
+1. Store Profiles (Images) – 5 images per user
+2. Recommend matches - (No. of active users)
+3. Note matches - × 10^-3
+4. Direct Messaging
 
+File vs Blob (Binary Large Object)
+Access Control - Needed but can be implemented using file
+Mutability - Needed but can be handled by new file
+Transaction (ACID) - Not needed
+Indexes (Search) - Not needed 
 
+Advantages of file - 
+Cheaper
+CDN
+Select * nightmare
+File url
+
+Client Application (Mobile): The user's mobile app, sending requests and storing some local information
+Gateway Service: The central entry point that authenticates requests and routes them to the correct internal service
+Profile Service: Manages user registration, profile details, and authentication
+Image Service: Stores and retrieves user images in a distributed file system, with references in its database
+Session Service: Maintains mappings of user IDs to active connections for real-time communication
+Matcher Service: Records confirmed matches between users and validates permissions for direct messaging
+Recommendation Service: Suggests profiles to users, using specialized databases for efficient queries based on location, age, and gender
+
+## How NETFLIX onboards new content: Video Processing at scale
+1. Different Formats - Codec
+2. Different Resolutions - 4k, 1080, 720
+FxR -> No of videos to process
+
+### Chunking (Segmenting video)
+Videos are split into small chunks (2–10 seconds each)
+Each chunk exists in multiple qualities
+
+### Storage & CDN Distribution
+Processed videos are stored in Netflix’s cloud infrastructure
+Distributed to Open Connect CDN servers worldwide
+Content is cached close to users
+
+### Result:
+Faster playback
+Less buffering
+Lower latency
+
+## Capacity Planning and Estimation: How much data does YouTube store daily?
+Esmitate YouTube’s daily video storage requirements
+NO. OF USERS = 1B
+RATIO OF UPLOADERS:USERS = 1:1000
+NO. OF UPLOADERS = 1B / 1000 = 1M
+AVG. LENGTH OF VIDEO = 10 MINUTES
+TOTAL UPLOADED VIDEO = 1M * 10 = 10M MINUTES
+TOTAL VIDEO SIZE = 10M * 3MB = 30 TB
+
+2 HOUR MOVIE AVG. SIZE = 4 GB
+OPTIMISED CODEC AND COMPRESSION SAVINGS = 90%
+2 HOUR YOUTUBE VIDEO AVG. SIZE = 4 / 10 GB = 0.4 GB
+1 MINUTE YOUTUBE VIDEO AVG. SIZE = 0.4 / 120 GB = 3 MB
+
+Youtube reports 600 hrs of new content every minute
+We have assumed 10^7 minutes = 115 hrs

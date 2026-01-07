@@ -2,7 +2,27 @@ Medium -
 Integer Manipulation - 
 https://codeforces.com/contest/1102/problem/A
 https://codeforces.com/problemset/problem/610/A
+https://www.codechef.com/problems/ICL1905
+
 Arrays - 
 https://www.hackerearth.com/practice/data-structures/arrays/1-d/practice-problems/algorithm/count-valid-pairs-2-da02a8f2/
 https://www.hackerearth.com/practice/algorithms/searching/linear-search/practice-problems/algorithm/make-an-array-85abd7ad/
+https://leetcode.com/problems/contains-duplicate/description/
+https://www.hackerearth.com/practice/data-structures/arrays/multi-dimensional/practice-problems/algorithm/roy-and-symmetric-logos-1/
+https://www.spoj.com/problems/MOZSATLA/
 
+Binary Search -
+https://www.hackerearth.com/practice/algorithms/searching/binary-search/practice-problems/algorithm/maze-maximum-8f0fa284/
+https://leetcode.com/problem-list/binary-search/
+https://www.hackerearth.com/practice/data-structures/trees/binary-search-tree/practice-problems/algorithm/monk-and-his-friends/
+
+Backtracking - 
+https://codeforces.com/gym/102892/problem/3
+https://leetcode.com/problems/longest-substring-with-at-least-k-repeating-characters/description/
+https://www.geeksforgeeks.org/problems/combination-sum-1587115620/1
+https://leetcode.com/problems/k-th-symbol-in-grammar/description/
+
+String -
+https://leetcode.com/problems/valid-anagram/description/
+https://www.hackerearth.com/practice/data-structures/hash-tables/basics-of-hash-tables/practice-problems/algorithm/xsquare-and-double-strings-1/
+https://www.hackerearth.com/practice/algorithms/string-algorithm/string-searching/practice-problems/algorithm/palindrome-split-efe4c78a/

@@ -364,3 +364,27 @@ OPTIMISED CODEC AND COMPRESSION SAVINGS = 90%
 
 Youtube reports 600 hrs of new content every minute
 We have assumed 10^7 minutes = 115 hrs
+
+## How databases scale writes: The power of the log
+Databases with heavy write workloads need sequential, append-only writes.
+Log-Structured Merge Trees (LSM Trees) achieve this and scale writes far better than B+ Trees.
+
+### Request Condensing
+Multiple writes to same key → keep latest only
+Reduces write volume
+### Log using Linked List
+Writes appended sequentially (like a log)
+Fast, avoids random disk I/O
+### B+ Tree vs Linked List
+B+ Tree: random writes → slow for heavy writes
+Log: sequential writes → high throughput
+### Sorted String Table (SSTable)
+Log is flushed to disk as sorted, immutable files
+Enables efficient reads
+### Compaction
+Merge SSTables
+Remove old key versions
+Trades background writes for faster reads
+### Bloom Filters
+Quickly checks if key may exist in an SSTable
+Prevents unnecessary disk reads

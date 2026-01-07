@@ -129,4 +129,33 @@ Works with negative numbers
 Keys sorted in descending order instead of default ascending
 map < int, ValueType, greater < int >> m; 
 
+## Frequency Array (ASCII Trick)
+Use an array of size 256 to store character counts
+Index = ASCII value of character
+Loop from 0 → 255 to handle lower ASCII tie-breaking
+Update answer only when freq[i] > maxFreq
 
+int freq[256] = {0};
+freq[s[i]]++;
+
+Rule: Lower ASCII wins automatically if frequencies are equal
+
+## Counting Occurrences Using lower_bound & upper_bound
+Works for: array, vector, set, map (sorted)
+lower_bound and upper_bound return an iterator, not the value itself
+sort(v.begin(), v.end());              // sort vector or array
+
+auto lb = lower_bound(v.begin(), v.end(), val);  // first element >= val
+auto ub = upper_bound(v.begin(), v.end(), val);  // first element > val
+
+int count = ub - lb;                   // number of times val occurs
+### Time Complexity: O(log N)
+
+## Integer sqrt
+Binary search largest r where r*r ≤ x → mid*mid<=x? ans=mid, search right; else search left → O(log x)
+int low = 0, high = x, ans = 0;
+    while(low <= high) {
+        int mid = low + (high - low) / 2;
+        if((long long)mid*mid <= x) { ans = mid; low = mid+1; }
+        else high = mid-1;
+    }

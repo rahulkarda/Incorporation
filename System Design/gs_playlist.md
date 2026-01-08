@@ -389,3 +389,45 @@ Trades background writes for faster reads
 Quickly checks if key may exist in an SSTable
 Prevents unnecessary disk reads
 
+## Distributed Consensus and Data Replication strategies on the server
+
+### Master–Slave Replication
+Master handles writes, slaves handle reads
+Improves availability & backups
+Trade-off: possible replication lag → stale reads
+
+### Distributed Consensus
+Ensures all nodes agree on a value or leader in a distributed system
+Used for:
+Leader election
+Metadata consistency
+Coordinating transactions
+
+### 2-Phase Commit (2PC)
+Ensures atomic distributed transactions
+Phase 1: Prepare
+Phase 2: Commit / Abort
+Blocking if coordinator fails
+
+### MVCC (Multi Version Concurrency Control)
+Readers don’t block writers
+Multiple versions of data maintained
+Improves concurrency and consistency
+
+### SAGAs
+Long transactions split into smaller steps
+Each step has a compensating rollback action
+Used in microservices
+
+### Quorum
+Operation succeeds when majority agrees
+Improves fault tolerance.
+Used in Cassandra, DynamoDB
+
+### Split Brain Problem
+Network partition causes two masters/leaders
+Leads to data inconsistency
+Prevented using:
+Quorum
+Fencing tokens
+Consensus protocols (Raft/Zookeeper)

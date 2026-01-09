@@ -1,4 +1,6 @@
 # System Design Basics
+
+## Basics of System Design Components and Techniques
 DNS Resolution
 Vertical Scaling -> Can't add resources while system is running -> Causes Downtime as restart is required after adding resources
 Horizontal Scaling -> Add more servers -> Needs Load Balancer to distribute traffic -> In DNS, we give ip address of Load balancer (Amazon ELB - Elastic Load Balancer)
@@ -22,8 +24,23 @@ libraries management)
 Containerization (Docker) - Lightweight as it packages an application with its dependencies so it runs consistently across environments
 Container orchestration (Kubernetes) - Manages multiple containers automatically — deployment, scaling, networking, healing
 
+## Event Sourcing
+Event - Represents something that already happened in the system
+Event Sourcing - Instead of storing only current state, the system stores all events that led to the state. Current state = replay of events.
+Lock in DB - A mechanism to prevent multiple transactions from modifying the same data simultaneously, ensuring consistency. Types: row lock, table lock, optimistic, pessimistic
+State Management - The process of tracking and updating application data over time across requests, users, or services
+Event Log - An event log is an append-only record of all events that happened in a system, stored in time order
+Hydration - Rebuilding object/state from DB rows or event logs
+Replay (Audit Trail/Time machine) - The process of reapplying past events in order to rebuild the current state of a system
+Consumer Group - A group of consumers that share the load of reading a topic. Each partition is consumed by only one consumer within a group
+Topic Partition - A topic is split into partitions to enable parallel processing and scalability. Each partition stores messages in ordered, append-only logs
 
-# Bloom Filter
+## CQRS System Design Pattern
+
+
+
+
+## Bloom Filter
 A Bloom Filter is a space-efficient probabilistic data structure used to check whether an element is possibly present or definitely not present in a set
 Uses a bit array (0s and 1s)
 Uses multiple hash functions

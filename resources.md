@@ -9,13 +9,17 @@ ShashCode
 
 ## System Design
 Gaurav Sen
+Coder Army
+Piyush Garg
 freeCodeCamp
+Blog - https://medium.com/@shivambhadani_/system-design-for-beginners-everything-you-need-in-one-article-c74eb702540b
 
 ## Interview Questions
 Neetcode
 
 ## OOPS
 codeWithAryan - https://youtu.be/XPCG24lEGTo?si=xdz-tl4kCwvC7tTF
+Coder Army
 
 ## SQL
 Questpond - https://youtu.be/SEdAF8mSKS4?si=P9Dvi0YqqVttgvAJ

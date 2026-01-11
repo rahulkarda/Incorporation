@@ -159,3 +159,10 @@ int low = 0, high = x, ans = 0;
         if((long long)mid*mid <= x) { ans = mid; low = mid+1; }
         else high = mid-1;
     }
+
+## Binary Search (Mid calculation)
+Always compute mid as:
+mid = lo + (hi - lo) / 2
+Reason: Prevent overflow while keeping same midpoint and Works for any lo
+
+

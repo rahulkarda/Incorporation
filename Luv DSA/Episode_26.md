@@ -58,3 +58,8 @@ Use iterators or range functions.
 for (auto it = mm.begin(); it != mm.end(); ++it) {
     cout << it->first << " " << it->second << endl;
 }
+
+### Time Complexity
+Map / Multimap → log n always (avg & worst)
+Unordered Map → O(1) avg, O(n) worst
+

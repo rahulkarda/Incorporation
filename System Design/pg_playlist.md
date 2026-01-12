@@ -229,6 +229,153 @@ Payee’s Bank
    ↓
 Back to PSP Bank → App notification
 
+## System Design Behind Multi-Conference Video Calls - WebRTC vs SFU vs MCU
+Multi-conference app - More than 2 people (Zoom)
+
+### WebRTC
+A real-time communication protocol stack used in browsers & apps
+Enables:
+Audio
+Video
+Data channels
+Used by Zoom, Meet, Discord, etc.
+
+### Key properties
+Peer-to-peer by default
+Uses UDP
+Built-in:
+Encryption (DTLS-SRTP)
+Congestion control
+
+### Why UDP?
+Video/audio must be real-time
+UDP:
+No retransmissions → lower latency
+Packet loss acceptable (next frame replaces it)
+
+TCP would cause:
+Head-of-line blocking
+Freezing video
+
+### P2P Connection (Basic Case)
+One-to-One Call
+User A ↔ User B
+Direct WebRTC connection
+Best quality
+Lowest latency
+
+### Mesh P2P (Multi-User)
+Each user connects to every other user
+For N users:
+Connections = N × (N − 1) / 2
+
+#### Disadvantages of Mesh P2P
+Bandwidth explosion
+Each user uploads video N−1 times
+CPU overload
+Encoding same video multiple times
+Battery drain
+Not scalable
+Breaks after ~4–6 users
+OK for:
+1-to-1 calls
+Very small group calls
+Not OK for:
+Zoom-like apps
+
+### Forwarding Unit (SFU – Selective Forwarding Unit)
+Instead of sending streams to everyone:
+User → SFU → Other users
+#### How SFU works
+Each user uploads one stream
+SFU:
+Does NOT decode video
+Just forwards streams
+Clients choose which stream to receive:
+Speaker view
+Grid view
+Low/high resolution
+SFU Architecture
+      A ─┐
+      B ─┼──► SFU ───► All participants
+      C ─┘
+
+#### Advantages of SFU
+Scales to 100s of users
+Low latency
+Client-side flexibility
+Lower server cost vs MCU
+
+#### Disadvantages
+Client CPU usage higher
+Complex client logic
+No server-side video processing
+
+Used by:
+Google Meet
+Zoom
+Webex
+Discord
+
+### MCU (Multipoint Control Unit)
+Server does everything
+Users → MCU → Users
+Receives all streams
+Decodes + mixes + re-encodes
+Sends one combined stream to each user
+
+MCU Architecture
+A ─┐
+B ─┼──► MCU ───► Mixed Stream
+C ─┘
+
+#### Advantages of MCU
+Very simple client
+Works on low-end devices
+Single stream per user
+
+#### Disadvantages
+Extremely CPU-intensive
+High cost
+Higher latency
+Poor scalability
+
+Used by:
+Old conferencing systems
+Legacy enterprise setups
+
+### Typical Modern Flow (Zoom-like App)
+Client
+ → WebRTC (UDP)
+ → SFU (media routing)
+ → Other clients
+
+## System Design of SFU with Mediasoup Node.js - How to build video calling application in Node.js
+mediasoup is a server-side WebRTC SFU library.
+Key points:
+It is NOT a media server UI
+It is a low-level SFU framework
+You build your own:
+signaling
+room logic
+authentication
+UI
+Used by:
+Discord-like app
+
+### Signaling in video calling (WebRTC / SFU / mediasoup)
+The process of exchanging control information so that two peers know how to connect and exchange media
+
+### High-Level Architecture
+Client (Browser / Mobile)
+   |
+   |  (Signaling: WebSocket)
+   |
+Node.js Server
+   |
+   |  (C++ worker via bindings)
+   |
+mediasoup Worker (SFU)
 
 
 ## Bloom Filter

@@ -122,4 +122,13 @@ return ans;
 O(n)
 O(n)
 
+## Single Number
+Use XOR to cancel out pairs
+int ans = 0;
+for(int x : arr)
+    ans ^= x;
+return ans;
 
+Complexity
+Time: O(N)
+Space: O(1)

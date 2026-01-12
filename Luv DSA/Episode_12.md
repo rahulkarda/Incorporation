@@ -60,6 +60,10 @@ int main() {
     }
 }
 
+## Trick to remember frequent array
+nums[i] = the value inside array
+hash[value] = frequency of that value
+
 ### Time Complexity:
 Reading input -	O(N)
 Precomputation - O(N)

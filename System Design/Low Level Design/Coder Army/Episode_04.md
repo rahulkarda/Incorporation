@@ -103,5 +103,93 @@ class Square implements Shape {
     public int area() { return side * side; }
 }
 
+#### 3 Liskov Substitution Principle Rules
+1. Signature Rule
+A subclass must preserve the method signatures of the base class.
+Method names, parameters, return types and exceptions must remain compatible so that the subclass can be used wherever the base class is expected.
+2. Property (Invariant) Rule
+A subclass must preserve the properties and invariants of the base class.
+Any condition that is always true for the base class must also remain true for the subclass.
+3. Method (Behavior) Rule
+A subclass must preserve the behavioral contract of the base class.
+It must not strengthen preconditions or weaken postconditions.
 
-## 
+## Interface Segregation Principle (ISP)
+Clients should not be forced to depend on interfaces they do not use
+Many small, specific interfaces are better than one large interface
+
+### Problem
+“Fat” interfaces force classes to implement methods they don’t need
+Leads to unnecessary code and confusion
+
+// BAD: Fat interface
+interface Worker {
+    void work();
+    void eat();
+}
+// Robot does not eat, but is forced to implement it
+class Robot implements Worker {
+    public void work() { /* working */ }
+    public void eat() { /* not applicable */ }
+}
+
+GOOD: Split into small interfaces
+interface Workable {
+    void work();
+}
+interface Eatable {
+    void eat();
+}
+class Human implements Workable, Eatable {
+    public void work() { /* working */ }
+    public void eat() { /* eating */ }
+}
+class Robot implements Workable {
+    public void work() { /* working */ }
+}
+
+## Dependency Inversion Principle (DIP)
+High-level modules should not depend on low-level modules
+Both should depend on abstractions
+
+### Problem
+High-level code tightly coupled to concrete implementations
+Hard to change, test, or extend
+
+// BAD: High-level class depends on concrete class
+class MySQLDatabase {
+    void connect() { /* connect */ }
+}
+
+class UserService {
+    MySQLDatabase db = new MySQLDatabase()
+    void saveUser() {
+        db.connect();
+    }
+}
+
+// GOOD: Depend on abstraction
+interface Database {
+    void connect();
+}
+
+class MySQLDatabase implements Database {
+    public void connect() { /* connect */ }
+}
+
+class MongoDatabase implements Database {
+    public void connect() { /* connect */ }
+}
+
+class UserService {
+    private Database db;
+
+    // Dependency Injection
+    UserService(Database db) {
+        this.db = db;
+    }
+
+    void saveUser() {
+        db.connect();
+    }
+}

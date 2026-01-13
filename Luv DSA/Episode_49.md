@@ -43,6 +43,17 @@ bool isPowerOf2(int n) {
     return n > 0 && (n & (n-1)) == 0;
 }
 
+## Bits Reversal
+Least significant bit (LSB) becomes the most significant bit (MSB)
+uint32_t reverseBits(uint32_t n) {
+    uint32_t res = 0;
+    for (int i = 0; i < 32; i++) {
+        res <<= 1;           // shift result left
+        res |= (n & 1);      // copy LSB of n to result
+        n >>= 1;             // shift n right
+    }
+    return res;
+}
 
 
 

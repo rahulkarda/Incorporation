@@ -548,3 +548,94 @@ c. Design practices enable you to meet custom requirements. Examples are decoupl
 a. Switch your targets as the requirements shift. If the interviewer wants to know about one particular part of the system, do it first
 b. Never have a set architecture in mind. We all try to fit requirements to a system, but only after it has been shaped by the initial ones. A rigid attitude creates a brittle architecture. It will break before you do
 c. Take a step back at times to make adjustments to the general architecture. Being focused on one part can narrow our vision and bloat those areas. There will be components which can be extracted out and extended to the rest of the system
+
+## Designing INSTAGRAM: System Design of News Feed
+### Functional Requirements:
+Show a feed of posts from people a user follows
+Feed should be sorted (chronologically or by relevance)
+Support likes, comments, and media content (images, videos)
+Users can follow/unfollow others
+Users can post content (photos, videos, captions)
+
+### Non-Functional Requirements
+High availability: Instagram has hundreds of millions of users
+Low latency: Feed should load within milliseconds
+Scalability: Handle millions of posts per second
+Consistency vs. freshness: Eventual consistency is acceptable for some feeds
+
+### High-Level Flow:
+User -> API Gateway -> Feed Service -> Cache / DB
+Post Service -> Event Queue -> Feed Service -> Update cache
+
+### Feed Generation Approaches
+1. Pull Model (On-the-fly)
+Generate feed when requested: fetch posts from followed users and merge
+Easy, always fresh
+High latency for users following many accounts
+
+2. Push Model (Precomputed)
+Precompute feed when users post: push post IDs to followers’ caches.
+Low read latency
+Expensive writes for users with millions of followers (“celebrity problem”)
+
+3. Hybrid
+Active users → push model
+Less active users → pull model
+
+### Pull vs Push - Hybrid Approach 
+For celebs : Pull
+For nomal : Push
+
+### Data Modeling
+User Table
+User
+- user_id (PK)
+- username
+- name
+- profile_pic
+- created_at
+
+Follow Table
+Follow
+- follower_id
+- followee_id
+- created_at
+- Primary Key (follower_id, followee_id)
+
+Post Table
+Post
+- post_id (PK)
+- user_id (FK)
+- media_url
+- caption
+- created_at
+
+Feed Table / Cache
+Feed
+- user_id
+- list of post_ids (sorted by created_at or relevance)
+
+### Scalability Considerations
+1. Caching
+Use Redis / Memcached to store precomputed feeds
+Feed per user can be a sorted set (sorted by timestamp)
+2. Sharding
+Posts and users can be sharded based on user_id
+3. Queueing
+Use Kafka to propagate new posts to feed service asynchronously
+4. Celebrity Problem
+Users with millions of followers:
+Cannot push to all followers immediately
+Use pull model for followers of celebrity accounts
+5. Media Storage
+Store images/videos in CDN / S3 / Blob storage
+Keep only metadata in database
+
+### Scaling and Performance Tips
+Pagination: fetch feed in chunks to reduce load
+Lazy loading / Infinite scroll
+Time decay ranking: prioritize newer posts
+Rate limiting to protect APIs
+Batch feed updates for efficiency
+
+## System Design: TINDER as a Microservice architecture

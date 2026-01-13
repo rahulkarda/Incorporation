@@ -49,5 +49,11 @@ while(x){
     x = x & (x-1);
     cnt++;
 }
+#### Time Complexity: 
+Actual TC: O(number of set bits)
+Worst case: O(log n) (when all bits are 1)
+Best case: O(1) (when n = 0)
+
+There is a optimized approach using DP in O(n) 
 
 

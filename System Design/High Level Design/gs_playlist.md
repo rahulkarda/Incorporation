@@ -431,3 +431,120 @@ Prevented using:
 Quorum
 Fencing tokens
 Consensus protocols (Raft/Zookeeper)
+
+## Designing a location database: QuadTrees and Hilbert Curves
+Location-based databases are extensively used by apps like Google Maps, Uber, and Swiggy. Data structures and algorithms that allow spatial or location-based queries are Quadtree and the Hilbert Curve
+
+### Zipcodes / Pincodes
+Administrative identifiers
+Not spatially uniform
+Not reliable for proximity search
+Used only for display, not indexing
+
+### Location data must support:
+Fast nearby search
+Range queries
+Scalable partitioning
+Distance measurement
+
+### Two core goals:
+Measurable distance
+Proximity preservation
+
+#### Measurable Distance
+We convert (lat, lon) into a single numeric key using:
+GeoHash
+Hilbert curve
+Z-order curve
+
+This gives:
+Uniform distribution across space
+Easy sharding using ranges
+B-tree / LSM friendly indexing
+Multi-level zoom using prefixes
+
+#### Proximity Preservation
+Nearby locations should have similar keys
+Space-filling curves ensure:
+Nearby points → Nearby numbers
+So range scans become spatial queries
+Hilbert curve preserves locality better than Z-order
+
+QuadTrees
+Recursively divide map into 4 regions
+Each node represents a square area
+Good for hierarchical spatial partitioning
+Used in map tiling
+But pointer-heavy for DB storage
+
+## Data Consistency and Tradeoffs in Distributed Systems
+Consistency - Any user's data should be same across both servers
+Single point of failure
+Cost of vertical scaling gets high (limit is also there)
+Latency is high
+
+### Two Generals Problem 
+Two generals must attack at the same time to win
+They communicate using messengers who may get lost
+
+### The Two Generals Problem proves:
+Perfect coordination over unreliable networks is impossible
+You can only reach probabilistic confidence, never certainty
+
+### Real-World Impact
+Explains why:
+| System              | Behavior                                     |
+| ------------------- | -------------------------------------------- |
+| TCP                 | Uses retries, but still not perfect          |
+| Databases           | Use timeouts and retries                     |
+| Paxos / Raft        | Need majority, not full certainty            |
+| Distributed commits | Cannot be perfectly guaranteed with failures |
+
+### Leader–Follower Model (Primary–Replica)
+One node is the Leader (primary)
+Others are Followers (replicas)
+
+### How it works
+Client sends write → Leader
+Leader writes to its log
+Leader replicates to followers
+Followers acknowledge
+Leader commits and responds
+
+### Two-Phase Commit (2PC)
+Used to keep multiple databases consistent in one transaction
+
+Phase 1 — Prepare
+Coordinator asks all participants:
+“Can you commit?”
+
+Participants reply:
+YES (prepared)
+NO (abort)
+
+Phase 2 — Commit / Abort
+If all YES → Coordinator says COMMIT
+If any NO → Coordinator says ABORT
+Participants follow
+
+## 5 Tips for System Design interviews
+1. Don't get into details prematurely
+2. Avoid fitting requirements to a set architecture in mind
+3. Keep it simple, stupid! Remember to look at the big picture and avoid too many hacks when solving.
+4. Have justifications for the points you make. Don't use buzzwords or half-hearted thoughts in your design.
+5. Be aware of the current solutions and tech practices. A lot of solutions can be purchased off the shelf which simplifies implementation. You should be able to argue for a custom implementation with its pros and cons.
+
+### Three major points evaluated during the interview:
+1. Clarity of Thought
+a. Express your thoughts in a clear manner
+b. Justify your decisions. Critical reasoning and argument are key to a successful software design
+c. When faced with a problem, use standard approaches to mitigate it. For example, say you are faced with an availability problem. State that replication and partitioning help increase availability in general, and move on to offer a solution
+d. Don’t make points without thinking them through. Half-hearted attempts at solving problems are frowned upon heavily
+2. Know about existing solutions
+a. Stay up to date with the current solutions in the market. This includes products and design practices. If NoSQL is being adopted left right and center, you need to be aware of it
+b. Know when to pick a solution vs. building something custom. If you name a product, you should be (generally) aware of the features it provides
+c. Design practices enable you to meet custom requirements. Examples are decoupling systems, load balancing, sticky sessions, etc
+3. Flexibility
+a. Switch your targets as the requirements shift. If the interviewer wants to know about one particular part of the system, do it first
+b. Never have a set architecture in mind. We all try to fit requirements to a system, but only after it has been shaped by the initial ones. A rigid attitude creates a brittle architecture. It will break before you do
+c. Take a step back at times to make adjustments to the general architecture. Being focused on one part can narrow our vision and bloat those areas. There will be components which can be extracted out and extended to the rest of the system

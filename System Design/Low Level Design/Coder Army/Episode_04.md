@@ -108,11 +108,12 @@ class Square implements Shape {
 A subclass must preserve the method signatures of the base class.
 Method names, parameters, return types and exceptions must remain compatible so that the subclass can be used wherever the base class is expected.
 2. Property (Invariant) Rule
-A subclass must preserve the properties and invariants of the base class.
-Any condition that is always true for the base class must also remain true for the subclass.
+A subclass must preserve the properties and invariants of the base class
+Any condition that is always true for the base class must also remain true for the subclass
+A subclass must not change the historical behavior of the base class
 3. Method (Behavior) Rule
-A subclass must preserve the behavioral contract of the base class.
-It must not strengthen preconditions or weaken postconditions.
+A subclass must preserve the behavioral contract of the base class
+It must not strengthen preconditions or weaken postconditions
 
 ## Interface Segregation Principle (ISP)
 Clients should not be forced to depend on interfaces they do not use
@@ -193,3 +194,18 @@ class UserService {
         db.connect();
     }
 }
+
+## How DIP enables OCP (flow)
+Open/Closed Principle is often achieved by applying Dependency Inversion (along with abstraction and polymorphism)
+
+Without DIP:
+High-level code → Concrete implementation
+Adding a new feature = modifying existing code → OCP violated
+
+With DIP:
+High-level code → Interface ← New implementation
+Adding a new feature = add new class → OCP satisfied
+So:
+
+OCP = goal
+DIP = key mechanism/technique to achieve that goal

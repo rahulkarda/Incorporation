@@ -833,3 +833,124 @@ DB sharded by userId
 Message queue ensures no loss
 Acknowledgement system
 Retry on failure
+
+## System Design Interview: TikTok architecture 
+1. Client Layer
+Multiple devices (mobile/web) interact with backend services for:
+Uploading videos
+Viewing feeds
+Playing videos
+
+2. Ingestion Service
+Purpose: Handles video uploads
+Flow:
+Client → Ingestion Service
+
+Responsibilities:
+Authenticate user
+Validate video
+Generate videoId
+Upload raw video to S3
+Publish event to Video Events queue
+
+Why async?
+→ Upload must be fast, processing can be delayed
+
+3. Video Events (Kafka / Queue)
+Acts as event stream:
+video_uploaded(videoId)
+
+Benefits:
+Decouples upload from processing
+Enables retry
+Fault tolerant
+Scales independently
+
+4. Workers (Video Pipeline)
+Workers consume events and perform:
+Transcoding (240p, 480p, 720p)
+Thumbnail generation
+Compression
+Moderation
+Format normalization
+
+Outputs:
+Processed video → S3
+Metadata → NoSQL DB
+
+5. Video Database (S3)
+Stores:
+Raw video
+Processed video versions
+
+Why S3:
+11 9s durability
+Cheap
+
+CDN integration
+Massive throughput
+Multipart upload
+
+6. Video Metadata (NoSQL)
+Stores:
+videoId → url, userId, tags, likes, views, timestamp
+
+Why NoSQL:
+Key based access
+Horizontal scaling
+Feed generation friendly
+DynamoDB / Cassandra style
+
+7. User Service + SQL
+Stores:
+User profile
+Followers
+Preferences
+
+SQL used because:
+Relational integrity
+Transactions
+Profile consistency
+
+8. Video Service
+Acts as read orchestrator:
+Fetch metadata
+Generate feed
+Apply ranking logic
+Return CDN URLs
+
+9. CDN (Content Delivery Network)
+Clients fetch videos directly from CDN:
+Client → CDN → S3
+Backend is NOT in data path
+
+Benefits:
+Low latency
+High bandwidth
+Global caching
+Reduced backend load
+
+10. End-to-End Upload Flow
+Client
+ → Ingestion Service
+ → S3 (raw)
+ → Kafka
+ → Workers
+ → S3 (processed)
+ → Metadata DB
+
+11. End-to-End Playback Flow
+Client
+ → Video Service (metadata)
+ → CDN
+ → S3
+
+ 12. Why This Architecture Works
+| Requirement          | How satisfied             |
+| -------------------- | ------------------------- |
+| High availability    | CDN + Kafka + replication |
+| Low latency          | CDN + cache               |
+| Eventual consistency | Async pipeline            |
+| Fault tolerance      | Kafka replay              |
+| Scalability          | Stateless services        |
+| Read heavy optimized | CDN offloads              |

@@ -93,3 +93,12 @@ Used to make HTTPS free and universal
 ### How TLS works
 A TLS certificate contains the server’s public key and a CA signature; the CA’s public key is already trusted by the browser and is not stored inside the certificate
 
+## Forward Proxy vs Reverse Proxy vs Load Balancer
+| Feature          | Forward Proxy                      | Reverse Proxy          | Load Balancer           |
+| ---------------- | ---------------------------------- | ---------------------- | ----------------------- |
+| Sits in front of | Client                             | Server                 | Servers                 |
+| Represents       | Client                             | Server                 | Server pool             |
+| Hides            | Client identity                    | Server identity        | Individual servers      |
+| Used for         | Access control, caching, anonymity | Security, SSL, routing | Traffic distribution    |
+| Example          | Corporate proxy                    | Nginx, Apache          | Nginx, HAProxy, AWS ELB |
+

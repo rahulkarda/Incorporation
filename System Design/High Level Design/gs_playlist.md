@@ -639,3 +639,197 @@ Rate limiting to protect APIs
 Batch feed updates for efficiency
 
 ## System Design: TINDER as a Microservice architecture
+
+### Core Requirements:
+Store user profiles
+Recommend profiles
+Detect matches
+Enable chat
+
+1. Profile Storage
+Profile metadata → NoSQL / SQL DB
+Images → Distributed File Storage / Object Storage (S3, GCS)
+Store image URLs in DB (not BLOBs)
+### Why not BLOB?
+Poor scalability
+Hard CDN caching
+Expensive DB storage
+
+2. Swipes Handling
+Client:
+Stores swipe history locally
+Uses Bloom Filter to avoid showing same user again
+
+Server:
+Receives swipe events
+Sends to Matcher Service
+
+3. Matching System
+Matcher Microservice
+Stores swipe pairs
+If A likes B AND B likes A → Match
+Creates match entry
+Enables chat permission
+
+DB:
+Key: (userA, userB)
+Value: swipe state
+
+4. Chat System
+Uses WebSockets / XMPP
+Persistent TCP connections
+Session Service maintains:
+user → connection mapping
+
+### Flow:
+Sender → Chat Service → Session Service → Receiver
+
+Benefits:
+Real-time messaging
+Low latency
+Scales horizontally
+
+5. Recommendation System
+Users partitioned city-wise
+Stored in Cassandra / DynamoDB
+Uses Sharding
+Recommendation filters:
+Distance
+Age
+Gender preference
+Activity
+
+6. Data Partitioning
+Two options:
+NoSQL
+Cassandra / DynamoDB
+Auto sharding
+SQL
+Horizontal sharding
+City-based partition key
+
+7. Supporting Components
+Load Balancers
+CDN for images
+Message Queue (Kafka / SQS) for swipe events
+Cache (Redis) for hot profiles
+Rate limiting
+Metrics & logging
+
+#### Final Architecture Flow
+Client
+  ↓
+API Gateway
+  ↓
+Profile Service
+Matcher Service
+Recommendation Service
+Chat Service
+  ↓
+Databases + Object Storage
+
+## WhatsApp System Architecture (System Design)
+
+### Functional Requirements
+Send & receive messages
+Read receipts
+Last seen status
+Group messaging
+Image / media sharing
+
+### Non-Functional Requirements
+Scalability
+Low latency
+Message ordering
+Retry mechanism
+Idempotency
+High availability
+Load balancing
+
+### High Level Architecture
+Client → Load Balancer → Chat Gateway → Message Service
+                               ↓
+                        Kafka / MQ
+                               ↓
+                      Message Storage DB
+                               ↓
+                        Notification Service
+
+1. Message Sending Flow
+Sender sends message via WebSocket
+Chat Gateway forwards to Message Service
+Message stored in DB
+Event published to Queue
+Receiver notified via WebSocket
+
+2. Message Ordering
+Use timestamp + sequence ID
+Messages stored and delivered in sorted order per conversation
+
+3. Retry & Idempotency
+Each message has unique messageId
+If retry occurs → duplicate ignored
+Receiver acknowledges delivery
+
+4. Read Receipts
+States:
+Sent
+Delivered
+Read
+Stored in message metadata table
+
+5. Last Seen
+Updated when user disconnects
+Stored in Redis for fast access
+Periodically synced to DB
+
+6. Group Messaging
+Message stored once with groupId
+Published to Kafka topic partitioned by groupId
+Each user session service subscribes
+Only online users receive instantly
+Offline users pull from storage later
+
+Storage Model
+Message Table
+messageId | groupId | senderId | content | timestamp
+
+User Offset Table
+userId | groupId | lastReadOffset
+
+Users maintain offsets, not message copies
+Delivery Flow
+Producer → Kafka
+Kafka keeps ordered stream
+Consumers pull by offset
+
+#### Delivery Logic
+Online User
+Message pushed instantly via WebSocket
+
+Offline User
+Message stays in Kafka / DB
+User fetches from last offset when online
+
+7. Image / Media Sharing
+Upload image to Object Storage (S3 / GCS)
+Store URL in message
+CDN used for fast delivery
+
+8. Databases
+| Data      | Storage              |
+| --------- | -------------------- |
+| Messages  | Cassandra / DynamoDB |
+| Users     | SQL / NoSQL          |
+| Last seen | Redis                |
+| Media     | Object Storage       |
+
+9. Scalability
+WebSocket servers horizontally scalable
+Kafka handles burst traffic
+DB sharded by userId
+
+10. Reliability
+Message queue ensures no loss
+Acknowledgement system
+Retry on failure

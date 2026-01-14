@@ -102,3 +102,9 @@ A TLS certificate contains the server’s public key and a CA signature; the CA�
 | Used for         | Access control, caching, anonymity | Security, SSL, routing | Traffic distribution    |
 | Example          | Corporate proxy                    | Nginx, Apache          | Nginx, HAProxy, AWS ELB |
 
+## Antipatterns 
+These are common solutions to common problems where the solution is ineffective and may result in undesired consequences
+An antipattern is different from bad practice when:
+1. It is a common practice that initially looks like an appropriate solution but ends up having bad consequences that outweigh any benefits
+2. There’s another solution that is known, repeatable, and effective
+

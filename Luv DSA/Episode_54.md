@@ -1,2 +1,0 @@
-# Binary Exponentiation : Recursive Method
-

@@ -1,5 +1,8 @@
 # Resources
 
+## Roadmaps
+roadmap.sh 
+
 ## CP 
 Luv
 
@@ -39,4 +42,5 @@ freeCodeCamp - https://youtu.be/1qw5ITr3k9E?si=XLiZek0FljuuEURn
 ## Backend from first principles
 Sriniously
 
-
+## DevOps
+Abhishek Veeramalla

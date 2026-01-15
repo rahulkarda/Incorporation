@@ -1,5 +1,7 @@
 # Binary Exponentiation : Iterative Method
 
+a <= 10^9, b <= 10^9, M <= 10^9
+
 ## Core Idea
 Every number b can be written in binary
 Example:

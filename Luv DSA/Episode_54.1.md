@@ -2,7 +2,8 @@
 
 ## Goal
 Compute:
-a^b (mod M) in O(log b) time.
+a^b (mod M) in O(log b) time
+a <= 10^9, b <= 10^9, M <= 10^9
 
 ## Core Idea
 Define a recursive function `f(a, b)`:

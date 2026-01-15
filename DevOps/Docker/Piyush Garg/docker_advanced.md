@@ -153,3 +153,15 @@ Stage 1 → builds app
 Stage 2 → contains only final output
 
 No build tools in production image
+
+## Docker Buildx 
+Advanced Docker build tool with multi-platform support
+
+### Why use:
+Build amd64 images on Mac (arm64)
+Multi-arch builds in one command
+Faster builds with BuildKit
+
+Example:
+docker buildx create --use
+docker buildx build --platform linux/amd64 -t myapp:1.0 .

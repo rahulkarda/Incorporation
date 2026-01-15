@@ -227,3 +227,27 @@ services:
 docker compose up      # Start all services
 docker compose down    # Stop and remove containers
 docker compose logs    # View logs
+
+### In Docker / Linux terminal:
+Ctrl + D - exits container shell
+Sends EOF (End Of File) signal
+
+## Docker Registry
+A Docker Registry is a place to store and distribute Docker images
+
+### Types
+Docker Hub (public)
+Private registry (company / self-hosted)
+Cloud: AWS ECR, GCR, ACR
+
+### Basic flow
+docker login
+docker build -t username/app:1.0 .
+docker push username/app:1.0
+docker pull username/app:1.0
+
+### Why important?
+Version control for images
+CI/CD integration
+Team sharing
+Secure access

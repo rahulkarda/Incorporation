@@ -122,3 +122,191 @@ WHERE condition
 
 ### Drop Table
 DROP TABLE table_name
+
+## Keys in MySQL
+1. Primary Key
+Uniquely identifies each record in a table
+Does not allow NULL values
+Only one primary key per table
+PRIMARY KEY (column_name)
+
+2. Foreign Key
+Creates relationship between two tables
+Ensures referential integrity
+Can have duplicate and NULL values
+FOREIGN KEY (column_name) REFERENCES table_name(column_name)
+
+3. Unique Key
+Ensures all values in a column are different
+Allows one NULL value
+UNIQUE (column_name)
+
+4. Composite Key
+Primary key made using multiple columns
+PRIMARY KEY (column1, column2)
+
+5. Candidate Key
+All possible columns that can uniquely identify a row
+One candidate key becomes primary key
+
+6. Alternate Key
+Candidate keys not chosen as primary key
+
+7. Super Key
+Set of columns that can uniquely identify a row
+
+8. Index Key
+Improves search performance
+
+CREATE INDEX index_name ON table_name(column_name)
+
+9. Full Text Key
+
+Used for text search on large text columns
+FULLTEXT (column_name)
+
+## Constraints in MySQL
+Rules applied on table columns to ensure data accuracy consistency and integrity
+
+1. NOT NULL
+Ensures column cannot have NULL value
+column_name datatype NOT NULL
+
+2. UNIQUE
+Ensures all values in a column are different
+UNIQUE (column_name)
+
+3. PRIMARY KEY
+Uniquely identifies each row in a table
+Combination of NOT NULL and UNIQUE
+PRIMARY KEY (column_name)
+
+4. Composite Primary Key
+A primary key created using two or more columns to uniquely identify each record
+PRIMARY KEY (column1, column2)
+
+5. FOREIGN KEY
+Maintains relationship between two tables
+FOREIGN KEY (column_name) REFERENCES table_name(column_name)
+
+6. CHECK
+Validates values based on a condition
+CHECK (condition)
+
+7. DEFAULT
+Assigns default value when no value is provided
+column_name datatype DEFAULT value
+
+8. AUTO_INCREMENT
+Automatically increases numeric value for each new record
+column_name INT AUTO_INCREMENT
+
+9. COMPOSITE CONSTRAINT
+Constraint applied on multiple columns
+PRIMARY KEY (column1, column2)
+
+10. INDEX
+Improves query performance
+CREATE INDEX index_name ON table_name(column_name)
+
+## SELECT in MySQL
+Used to retrieve data from one or more tables
+
+1. Basic Select
+Returns all rows and columns
+SELECT * FROM table_name
+
+2. Select Specific Columns
+Returns only selected columns
+SELECT column1, column2 FROM table_name
+
+3. WHERE Clause
+Filters records based on condition
+SELECT * FROM table_name WHERE condition
+
+4. AND OR NOT
+Used to combine conditions
+SELECT * FROM table_name WHERE condition1 AND condition2
+SELECT * FROM table_name WHERE condition1 OR condition2
+SELECT * FROM table_name WHERE NOT condition
+
+5. DISTINCT
+Removes duplicate values
+SELECT DISTINCT column_name FROM table_name
+
+6. ORDER BY
+Sorts result in ascending or descending order
+SELECT * FROM table_name ORDER BY column_name ASC
+SELECT * FROM table_name ORDER BY column_name DESC
+
+7. LIMIT
+Restricts number of records returned
+SELECT * FROM table_name LIMIT number
+
+8. LIKE
+Used for pattern matching
+SELECT * FROM table_name WHERE column_name LIKE pattern
+
+9. IN
+Matches multiple values
+SELECT * FROM table_name WHERE column_name IN (value1, value2)
+
+10. BETWEEN
+Selects values within a range
+SELECT * FROM table_name WHERE column_name BETWEEN value1 AND value2
+
+11. IS NULL
+Checks for NULL values
+SELECT * FROM table_name WHERE column_name IS NULL
+
+12. GROUP BY
+Groups rows with same values
+SELECT column_name, aggregate_function(column_name)
+FROM table_name
+GROUP BY column_name
+
+13. HAVING
+Filters grouped data
+SELECT column_name, aggregate_function(column_name)
+FROM table_name
+GROUP BY column_name
+HAVING condition
+
+14. Aggregate Functions
+Used for calculations
+COUNT()
+SUM()
+AVG()
+MIN()
+MAX()
+
+## Operators for WHERE Clause in MySQL
+
+### Comparison Operators
+=  
+!=  
+>  
+<  
+>=  
+<=  
+
+### Logical Operators
+AND  
+OR  
+NOT  
+
+### Special Operators
+IN  
+NOT IN  
+BETWEEN  
+LIKE  
+NOT LIKE  
+IS NULL  
+IS NOT NULL  
+
+### Arithmetic Operators
++  
+-  
+*  
+/
+

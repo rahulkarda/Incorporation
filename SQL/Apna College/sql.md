@@ -310,3 +310,156 @@ IS NOT NULL
 *  
 /
 
+## SQL Query – General Order (Syntax Order)
+
+SELECT column(s)
+FROM table_name
+WHERE condition
+GROUP BY column(s)
+HAVING condition
+ORDER BY column(s) ASC;
+
+WHERE → filters rows before grouping
+GROUP BY → groups rows
+HAVING → filters groups (used with aggregates)
+ORDER BY → sorts final result
+
+WHERE filters rows, HAVING filters groups
+
+## Table Related Queries in MySQL
+
+### Update Data (existing rows)
+UPDATE table_name
+SET column1 = value1,
+    column2 = value2
+WHERE condition
+
+## Delete Data (existing rows)
+DELETE FROM table_name
+WHERE condition;
+
+### Create Table
+CREATE TABLE table_name (
+    column1 datatype constraint,
+    column2 datatype constraint
+)
+
+### Show Tables
+SHOW TABLES
+
+### Describe Table
+DESC table_name
+
+### Rename Table
+RENAME TABLE old_name TO new_name
+
+### Truncate Table
+TRUNCATE TABLE table_name
+
+### Drop Table
+DROP TABLE table_name
+
+### Add Column
+ALTER TABLE table_name ADD column_name datatype
+
+### Modify Column
+ALTER TABLE table_name MODIFY column_name datatype
+
+### Rename Column
+ALTER TABLE table_name RENAME COLUMN old_name TO new_name
+
+### Drop Column
+ALTER TABLE table_name DROP column_name
+
+### Add Primary Key
+ALTER TABLE table_name ADD PRIMARY KEY (column_name)
+
+### Add Foreign Key
+ALTER TABLE table_name ADD FOREIGN KEY (column_name) REFERENCES table_name(column_name)
+
+### Remove Primary Key
+ALTER TABLE table_name DROP PRIMARY KEY
+
+### Show Table Structure
+SHOW COLUMNS FROM table_name
+
+## Safe Mode in MySQL
+MySQL Safe Update Mode allows UPDATE/DELETE only when the WHERE clause uses a key column; otherwise, the query is blocked
+
+### Check Safe Mode Status
+SELECT @@SQL_SAFE_UPDATES
+
+### Disable Safe Mode Temporarily
+SET SQL_SAFE_UPDATES = 0
+
+### Enable Safe Mode Again
+SET SQL_SAFE_UPDATES = 1
+
+## Foreign Key
+A foreign key is a column (or set of columns) in a child table that references the primary key of another (parent) table
+
+Purpose
+Maintains referential integrity
+Prevents invalid data in child table
+
+FOREIGN KEY (child_column)
+REFERENCES parent_table(parent_column)
+
+### Cascading
+Cascading defines what happens to child table rows when the parent row is updated or deleted
+
+### Types of Cascading Actions
+| Action                   | Meaning                                       |
+| ------------------------ | --------------------------------------------- |
+| `ON DELETE CASCADE`      | Deletes child rows when parent row is deleted |
+| `ON UPDATE CASCADE`      | Updates child rows when parent key is updated |
+| `SET NULL`               | Sets foreign key in child to `NULL`           |
+| `RESTRICT` / `NO ACTION` | Prevents delete/update if child exists        |
+
+## Table related queries
+ALTER TABLE (to change the schema)
+Used to modify the structure of an existing table
+
+1. ADD (add column / constraint)
+ALTER TABLE table_name
+ADD column_name datatype;
+
+Example
+ALTER TABLE employees
+ADD age INT;
+
+Add constraint:
+ALTER TABLE employees
+ADD CONSTRAINT fk_dept
+FOREIGN KEY (dept_id) REFERENCES departments(dept_id);
+
+2. DROP (remove column / constraint)
+ALTER TABLE table_name
+DROP column_name;
+
+Example
+ALTER TABLE employees
+DROP age;
+
+Drop constraint:
+ALTER TABLE employees
+DROP FOREIGN KEY fk_dept;
+
+3. RENAME (rename table / column)
+Rename table
+ALTER TABLE old_table_name
+RENAME TO new_table_name;
+
+Example
+ALTER TABLE employees
+RENAME TO staff;
+
+Rename column (MySQL 8+)
+ALTER TABLE table_name
+RENAME COLUMN old_name TO new_name;
+
+Example
+ALTER TABLE employees
+RENAME COLUMN emp_name TO employee_name;
+
+

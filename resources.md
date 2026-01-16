@@ -25,6 +25,7 @@ codeWithAryan - https://youtu.be/XPCG24lEGTo?si=xdz-tl4kCwvC7tTF
 Coder Army
 
 ## SQL
+Murder Mystery Gamified SQL Learning - https://mystery.knightlab.com/walkthrough.html
 Questpond - https://youtu.be/SEdAF8mSKS4?si=P9Dvi0YqqVttgvAJ
 CodeHelp - https://youtu.be/D_wNQR3LeeM?si=40e9MhIwB4u9mSCs, https://youtu.be/vIq9zkpGWc8?si=TD7vQPDInMaCtx0Z (Questions)
 

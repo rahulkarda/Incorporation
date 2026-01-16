@@ -31,6 +31,7 @@ long long binMultiply(long long a, long long b){
         if(b & 1)
             res = (res + a) % M;
         a = (a + a) % M;
+    }
 }
 
 long long binMultiply(long long a, long long b, long long M) {

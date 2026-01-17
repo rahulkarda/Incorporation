@@ -462,4 +462,269 @@ Example
 ALTER TABLE employees
 RENAME COLUMN emp_name TO employee_name;
 
+## Joins in SQL
+Used to combine data from two or more tables based on related columns  
 
+### Inner Join
+Returns only matching records  
+
+SELECT columns  
+FROM table1  
+INNER JOIN table2 ON condition  
+
+### Outer Join
+#### Left Join
+Returns all records from left table and matching from right table  
+
+SELECT columns  
+FROM table1  
+LEFT JOIN table2 ON condition  
+
+#### Right Join
+Returns all records from right table and matching from left table  
+
+SELECT columns  
+FROM table1  
+RIGHT JOIN table2 ON condition  
+
+#### Full Join
+Returns all records when there is a match in either table  
+In MySQL, FULL JOIN (or FULL OUTER JOIN) is not supported directly
+
+SELECT columns
+FROM table1
+LEFT JOIN table2 ON condition
+
+UNION
+
+SELECT columns
+FROM table1
+RIGHT JOIN table2 ON condition
+
+### Cross Join
+Returns Cartesian product of both tables  
+
+SELECT columns  
+FROM table1  
+CROSS JOIN table2  
+
+### Self Join
+Table joined with itself  
+
+SELECT a.columns, b.columns  
+FROM table_name a  
+JOIN table_name b ON condition  
+
+### Left Exclusive Join
+Returns rows only in left table A but not in right table B
+
+SELECT *
+FROM student AS a
+LEFT JOIN course AS b
+ON a.id = b.id
+WHERE b.id IS NULL
+
+### Right Exclusive Join
+Returns rows only in right table B but not in left table A
+
+SELECT *
+FROM student AS a
+RIGHT JOIN course AS b
+ON a.id = b.id
+WHERE a.id IS NULL
+
+### Full Exclusive Join in MySQL
+Full exclusive join returns records that exist only in one table and not in both
+
+Since MySQL does not support FULL JOIN directly, we use UNION
+
+SQL Query
+SELECT *
+FROM student AS a
+LEFT JOIN course AS b
+ON a.id = b.id
+WHERE b.id IS NULL
+
+UNION
+
+SELECT *
+FROM student AS a
+RIGHT JOIN course AS b
+ON a.id = b.id
+WHERE a.id IS NULL
+
+## Alias in SQL
+Alias is used to give a temporary name to a table or column for better readability  
+
+### Column Alias
+
+SELECT column_name AS alias_name  
+FROM table_name  
+
+### Table Alias
+
+SELECT columns  
+FROM table_name AS alias_name  
+
+### Without AS Keyword
+
+SELECT column_name alias_name  
+FROM table_name alias_name  
+
+### Usage in Join
+
+SELECT columns  
+FROM table1 t1  
+JOIN table2 t2 ON condition  
+
+Alias exists only during query execution  
+Does not change original table or column name  
+
+## UNION in SQL
+UNION is used to combine results of two or more SELECT queries into one result set
+
+Rules:
+Number of columns must be same
+Datatypes must be compatible
+Column order must be same
+UNION removes duplicate rows
+
+Syntax:
+SELECT columns FROM table1
+UNION
+SELECT columns FROM table2
+
+UNION ALL
+Keeps duplicate rows
+
+Syntax:
+SELECT columns FROM table1
+UNION ALL
+SELECT columns FROM table2
+
+## SQL Subqueries (Inner query, Nested query)
+Subquery is a query inside another SQL query  
+It is used to pass result of one query into another query  
+It involves two select statements
+
+### Subquery Syntax
+SELECT column(s)  
+FROM table_name  
+WHERE column_name operator (subquery)  
+
+### Subquery Example
+
+#### Find average marks
+SELECT AVG(marks)  
+FROM student  
+
+#### Fetch students scoring above a value
+SELECT name, marks  
+FROM student  
+WHERE marks > 87.6667  
+
+#### Fetch students scoring above average using subquery
+SELECT name, marks  
+FROM student  
+WHERE marks > (SELECT AVG(marks) FROM student)  
+
+### Types of Subqueries
+
+1. Single Row Subquery  
+Returns only one row  
+
+2. Multiple Row Subquery  
+Returns multiple rows  
+
+3. Multiple Column Subquery  
+Returns more than one column  
+
+4. Correlated Subquery  
+Depends on outer query  
+
+5. Nested Subquery  
+Subquery inside another subquery  
+
+### Subquery in SELECT Clause
+SELECT column_name,  
+       (SELECT column_name FROM table_name)  
+FROM table_name  
+
+### Subquery in FROM Clause
+SELECT columns  
+FROM (SELECT columns FROM table_name) AS alias_name 
+
+### Subquery in WHERE Clause
+SELECT columns  
+FROM table_name  
+WHERE column_name = (SELECT column_name FROM table_name)  
+
+### Subquery with IN
+SELECT columns  
+FROM table_name  
+WHERE column_name IN (SELECT column_name FROM table_name)  
+
+### Subquery with EXISTS
+SELECT columns  
+FROM table_name  
+WHERE EXISTS (SELECT column_name FROM table_name)  
+
+### Important Points
+Subquery must be inside parentheses  
+Inner query runs first  
+Result is passed to outer query  
+
+## ## MySQL Views
+View is a virtual table created using SELECT query  
+It does not store data physically  
+It stores only query definition  
+A view always shows up to date data  
+The database engine recreates the view every time a user queries it
+View is virtual, data is real
+Update on view → update on real table
+
+### Create View
+CREATE VIEW view_name AS  
+SELECT columns  
+FROM table_name  
+WHERE condition  
+
+### Select from View
+SELECT *  
+FROM view_name  
+
+### Update View
+CREATE OR REPLACE VIEW view_name AS  
+SELECT columns  
+FROM table_name  
+WHERE condition  
+
+### Drop View
+DROP VIEW view_name  
+DROP VIEW IF EXISTS view_name  
+
+#### Note
+Dropping a view does not affect base tables  
+Only the view definition is removed  
+
+### Advantages
+Simplifies complex queries  
+Improves security by hiding columns  
+Provides reusable query logic  
+Acts like a table for SELECT  
+
+### Limitations
+View does not store data  
+Performance depends on base table  
+Some views are not updatable  
+
+### Updatable View Conditions
+Single table used  
+No GROUP BY  
+No DISTINCT  
+No aggregate functions  
+No subquery  
+
+### Materialized View
+Not supported directly in MySQL  
+Can be simulated using table and refresh logic 

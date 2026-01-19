@@ -747,3 +747,85 @@ kubectl logs
 kubectl describe
 kubectl exec
 kubectl get events
+
+## Minikube Architecture (Docker Driver – Kubernetes in Container)
+
+### Architecture Overview
+Your Mac
+ └─ Docker
+    └─ Minikube container (kicbase)
+       └─ Kubernetes
+          └─ Pods
+
+1. Docker
+Provides the runtime environment
+Hosts the Minikube node as a container
+
+2. Minikube (kicbase)
+Single-node Kubernetes cluster
+Uses kicbase image
+Runs Kubernetes inside Docker
+Acts as both control plane + worker node
+
+3. Kubernetes Control Plane
+API Server → entry point for kubectl
+etcd → cluster state storage
+Scheduler → assigns Pods to nodes
+Controller Manager → ensures desired state
+
+4. Pods
+Smallest deployable unit
+Run inside the Minikube node container
+Managed by Deployments / ReplicaSets
+
+## Kubernetes Setup Options
+You can run Kubernetes on:
+1. Local machine
+Minikube
+MicroK8s
+Kubeadm
+
+2. Cloud
+Google Cloud Platform
+AWS
+Azure
+
+### What is Minikube
+Minikube runs a single-node Kubernetes cluster on your laptop for learning and testing
+It creates a virtual machine and installs Kubernetes inside it
+
+#### Why Virtualization is Required
+Minikube runs Kubernetes inside a VM (Virtual Machine)
+So hardware virtualization must be enabled on your system
+
+Without virtualization → Minikube will not start
+
+##### Check Virtualization on Mac
+Run:
+sysctl kern.hv_support
+
+Output:
+kern.hv_support: 1
+
+| Value | Meaning                 |
+| ----- | ----------------------- |
+| 1     | Virtualization enabled  |
+| 0     | Virtualization disabled |
+
+## kubectl
+kubectl is the CLI tool to talk to Kubernetes cluster
+
+Example:
+kubectl get nodes
+kubectl get pods
+kubectl apply -f app.yaml
+
+Flow
+User → kubectl → kube-api-server → Kubernetes cluster → Pods → Containers
+
+#### Why Minikube is used
+Learning Kubernetes
+Local testing
+No cloud cost
+Fast setup
+

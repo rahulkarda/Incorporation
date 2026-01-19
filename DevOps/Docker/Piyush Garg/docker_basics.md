@@ -146,7 +146,7 @@ package.json
   }
 }
 
-🐳 Dockerfile Example
+Dockerfile Example
 FROM node:18
 
 WORKDIR /app

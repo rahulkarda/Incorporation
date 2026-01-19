@@ -44,7 +44,10 @@ freeCodeCamp - https://youtu.be/1qw5ITr3k9E?si=XLiZek0FljuuEURn
 Sriniously
 
 ## DevOps
+KodeKloud
 Abhishek Veeramalla
+TrainWithShubham
+Tech With Prerit
 
 ## Complete Java Full Stack: AWS, Spring Boot, Microservices
 https://youtu.be/fmX84zu-5gs?si=z_pkdyprOH9vVvtp

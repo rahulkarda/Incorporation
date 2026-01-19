@@ -696,3 +696,54 @@ v1 → core objects
 | Job                     | batch/v1             |
 | CronJob                 | batch/v1             |
 | HorizontalPodAutoscaler | autoscaling/v2       |
+
+## Kubernetes Cluster Responsibilities
+
+### Setup
+Creating the cluster, installing Kubernetes, connecting nodes, configuring kubelet, container runtime, and networking plugin
+
+### Design
+Planning architecture
+Single vs multi node
+HA control plane
+Namespace strategy
+Resource limits
+Security model
+
+### Networking
+Pod to pod communication
+Service discovery
+ClusterIP NodePort LoadBalancer
+Ingress routing
+Network policies
+
+### Storage
+PersistentVolume
+PersistentVolumeClaim
+StorageClass
+Used for databases and stateful apps
+
+### Auto Scaling
+HPA scales pods
+VPA scales pod resources
+Cluster Autoscaler scales nodes
+
+### Monitoring
+Track CPU memory disk network
+Tools like Prometheus Grafana Metrics Server
+
+### Backups
+Etcd backups
+Persistent volume backups
+Namespace and resource backups
+
+### Upgrades
+Kubernetes version upgrades
+Node upgrades
+Zero downtime rolling upgrades
+
+### Troubleshooting
+kubectl logs
+kubectl describe
+kubectl exec
+kubectl get events

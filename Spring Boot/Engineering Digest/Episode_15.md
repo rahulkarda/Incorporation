@@ -84,3 +84,23 @@ Faster queries
 Avoid manual index creation
 Ensures uniqueness
 
+## Cascade Delete in MongoDB + Spring Boot
+MongoDB does NOT support cascade delete automatically like JPA
+Spring Data MongoDB also does NOT cascade delete with @DBRef
+
+So:
+@DBRef
+private Author author;
+
+Deleting Author will NOT delete related Book documents
+
+### Why
+MongoDB has no foreign key constraints
+@DBRef is only a reference, not a relational link
+
+### How to implement Cascade Delete
+Manual cascade in service layer (Best practice)
+public void deleteAuthor(String authorId) {
+    bookRepository.deleteByAuthorId(authorId);
+    authorRepository.deleteById(authorId);
+}

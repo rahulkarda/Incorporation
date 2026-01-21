@@ -20,3 +20,6 @@ Prime Calculations
 Prime Factorization
 7. Extended Euclid Algorithm (Not covered)
 8. Miller-Rabin Algorithm to find Primes (Not covered)
+
+Resource Link (HackerEarth):
+https://www.hackerearth.com/practice/math/number-theory/basic-number-theory-1/tutorial/

@@ -36,6 +36,16 @@ We can also configure username and password in application.properties
 spring.security.user.name=user
 spring.security.user.password=password
 
+Basic Authentication, by its design, is stateless
+When you log in with Spring Security, it manages your authentication across multiple requests, despite HTTP being stateless
+Session Creation: After successful authentication, an HTTP session is formed. Your authentication details are stored in this session
+Session Cookie: A JSESSIONID cookie is sent to your browser, which gets sent back with subsequent requests, helping the server recognize your session
+SecurityContext: Using the JSESSIONID, Spring Security fetches your authentication details for each request
+Session Timeout: Sessions have a limited life. If you're inactive past this limit, you're logged out
+Logout: When logging out, your session ends, and the related cookie is removed.
+Remember-Me: Spring Security can remember you even after the session ends using a different persistent cookie (typically have a longer lifespan)
+In essence, Spring Security leverages sessions and cookies, mainly JSESSIONID, to ensure you remain authenticated across requests
+
 Security Filter Chain
 Intercepts incoming HTTP requests
 Applies security checks before reaching controllers
@@ -70,6 +80,26 @@ Marks this class as a Spring configuration class
 
 @EnableWebSecurity
 Enables Spring Security’s web security support
+
+## Configuration Class
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig extends WebSecurityConfigurerAdapter {
+
+    @Override
+    protected void configure(HttpSecurity http) throws Exception {
+        http
+            .authorizeRequests()
+            .antMatchers("/hello").permitAll()
+            .anyRequest().authenticated()
+            .and()
+            .formLogin();
+    }
+}
+
+WebSecurityConfigurerAdapter is a utility class in the Spring Security framework that provides default configurations and allows customization of certain features
+By extending it, you can configure and customize Spring Security for your application needs
+WebSecurityConfigurerAdapter was deprecated to move Spring Security from inheritance-based configuration to explicit, component-based configuration using SecurityFilterChain beans
 
 ### Class Definition
 SecurityConfig extends WebSecurityConfigurerAdapter
@@ -107,29 +137,37 @@ Require authentication
    ↓
 Redirect to login form
 
+Spring Security provides an in-built controller that handles the /login path
+This controller is responsible for rendering the default login form when a GET request is made to /login
+
+By default, Spring Security also provides logout functionality
+When .logout() is configured, a POST request to /logout will log the user out and invalidate their session
+
 ### Key Points
 /hello is publicly accessible
 All other endpoints are secured
 Default Spring Security login page is enabled
 Uses session-based authentication
 
-## Configuration Class
+## New way (Recommended)
+Use SecurityFilterChain bean
+
 @Configuration
 @EnableWebSecurity
-public class SecurityConfig extends WebSecurityConfigurerAdapter {
+public class SecurityConfig {
 
-    @Override
-    protected void configure(HttpSecurity http) throws Exception {
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            .authorizeRequests()
-            .antMatchers("/hello").permitAll()
-            .anyRequest().authenticated()
-            .and()
-            .formLogin();
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/public").permitAll()
+                .anyRequest().authenticated()
+            )
+            .httpBasic();
+
+        return http.build();
     }
 }
-
-WebSecurityConfigurerAdapter is a utility class in the Spring Security framework that provides default configurations and allows customization of certain features. By extending it, you can configure and customize Spring Security for your application needs
 
 ### @EnableWebSecurity
 This annotation signals Spring to enable its web security support
@@ -171,3 +209,23 @@ Using JWT or OAuth2
 Custom login pages
 Role based access control
 Integration with external identity providers
+
+## Steps for implementing authentication and authorization using Spring Security with MongoDB
+Build a custom user-based authentication system by creating the following:
+A User entity to represent the user data model
+A repository UserRepository to interact with MongoDB
+UserDetailsService implementation to fetch user details
+A configuration SecurityConfig to integrate everything with Spring Security
+
+## CSRF
+CSRF (Cross-Site Request Forgery) is a security vulnerability where a malicious website can trick a user's browser into performing unwanted actions on another site where the user is authenticated
+For example, if a user is logged into a banking app, a CSRF attack could make the browser send a money transfer request without the user knowing
+
+### What http.csrf().disable() does
+By default, Spring Security enables CSRF protection for HTTP requests that can change state (like POST, PUT, DELETE)
+http.csrf().disable() turns off CSRF protection entirely
+
+This is sometimes done for:
+Stateless APIs (like REST APIs) that use JWT tokens for authentication instead of cookies
+Simplifying development/testing environments
+

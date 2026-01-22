@@ -390,15 +390,14 @@ Environment variables allow dynamic configuration of containers without changing
 
 They can be passed using:
 docker run -e KEY=value image  
-or defined inside Dockerfile and docker-compose.yml.
+or defined inside Dockerfile and docker-compose.yml
 
 This improves security and portability
 
 ### Docker Environment Variables
-docker run -e MY_VAR=value <image>
 docker exec <container-id> env
 
-Shows/sets: Environment variables inside container
+Shows: Environment variables inside container
 Use: Configure container behavior, debugging
 
 ### Inspect Environment Variables
@@ -453,12 +452,6 @@ ENTRYPOINT → Specify startup command
 ### Build & Push Image
 docker build Dockerfile -t rahul/my-custom-app
 docker push mmumshad/my-custom-app
-
-## Docker CMD vs Entrypoint
-CMD defines default arguments for a container and can be overridden at runtime
-ENTRYPOINT defines the main executable and is harder to override
-
-Best practice is to use ENTRYPOINT for application execution and CMD for default parameters
 
 ## Layered Architecture (Docker Image)
 Each Dockerfile instruction creates one layer in the image
@@ -556,24 +549,422 @@ Easy deployment
 Easy scaling
 Isolation from host system
 
-## Docker Networking
-Docker networking enables container communication.
+## Docker CMD vs Entrypoint
+CMD defines default arguments for a container and can be overridden at runtime
+ENTRYPOINT defines the main executable and is harder to override
 
-Bridge network is default and used for local containers.  
-Host network removes network isolation.  
-Overlay network is used in multi-host environments.  
-None network disables networking.
+Best practice is to use ENTRYPOINT for application execution and CMD for default parameters
+
+### CMD (Default Command)
+Dockerfile:
+FROM ubuntu
+CMD sleep 5
+
+Valid formats:
+CMD command param1
+CMD ["command", "param1"]
+
+Correct:
+CMD ["sleep", "5"]
+
+Wrong:
+CMD ["sleep 5"]
+
+Behavior of CMD
+Run:
+docker run ubuntu-sleeper
+→ Runs: sleep 5
+
+Override at runtime:
+docker run ubuntu-sleeper sleep 10
+
+→ Runs: sleep 10
+
+CMD can be overridden
+
+### ENTRYPOINT (Fixed Command)
+Dockerfile:
+FROM ubuntu
+ENTRYPOINT ["sleep"]
+
+Behavior of ENTRYPOINT
+
+Run:
+docker run ubuntu-sleeper 10
+
+→ Runs: sleep 10
+
+Arguments are appended
+Command is NOT replaced
+
+ENTRYPOINT cannot be overridden easily
+
+### --entrypoint (Override ENTRYPOINT)
+Used to override ENTRYPOINT at runtime
+
+Example Dockerfile
+FROM ubuntu
+ENTRYPOINT ["sleep"]
+CMD ["5"]
+
+Default run:
+docker run ubuntu-sleeper
+→ sleep 5
+
+Override ENTRYPOINT
+docker run --entrypoint bash ubuntu-sleeper
+→ Starts bash instead of sleep
+
+### CMD vs ENTRYPOINT
+CMD → Default command, overridable
+ENTRYPOINT → Fixed command, arguments appended
+
+Combined Usage (Best Practice)
+ENTRYPOINT ["sleep"]
+CMD ["5"]
+
+Run:
+docker run ubuntu-sleeper
+→ sleep 5
+
+Run:
+docker run ubuntu-sleeper 10
+→ sleep 10
+
+## Docker Networking
+Docker networking enables container communication
+
+Bridge network is default and used for local containers. 
+Host network removes network isolation
+Overlay network is used in multi-host environments
+None network disables networking
 
 Docker automatically provides DNS-based service discovery inside custom networks.
 
+### Bridge (default)
+Command
+docker run ubuntu
+
+What happens:
+Docker creates a virtual bridge network (docker0)
+Containers get private IPs like 172.17.x.x
+Containers on the same bridge can talk to each other
+External access requires port mapping
+
+#### Key points
+Default network if you don’t specify anything
+Uses NAT
+Container → container communication works
+Host → container requires -p
+
+Example
+docker run -p 8080:80 nginx
+
+Use case:
+Local development
+Microservices on a single host
+
+### None
+Command
+docker run ubuntu --network=none
+
+What happens:
+Container has no network interface
+No IP address
+No internet
+No communication with other containers or host
+
+#### Key points
+Complete network isolation
+Only loopback (localhost) exists
+
+Use case:
+Security-critical workloads
+Batch jobs that don’t need networking
+
+### Host
+Command
+docker run ubuntu --network=host
+
+What happens:
+Container shares host’s network stack
+No separate IP
+Uses host ports directly
+
+#### Key points
+No port mapping needed
+Faster networking (no NAT)
+Port conflicts possible
+Works only on Linux (limited on Mac/Windows)
+
+Example
+If app listens on port 5000, it’s directly available on:
+localhost:5000
+
+Use case:
+High-performance networking
+Monitoring tools
+Low-latency applications
+
+### User-Defined Bridge Network
+Better isolation than default bridge
+Custom subnet
+Containers communicate by name
+Embedded DNS enabled
+
+docker network create \
+--driver bridge \
+--subnet 182.18.0.0/16 \
+custom-isolated-network
+
+#### List networks
+docker network ls
+
+#### Inspect Network / Container
+docker inspect <container-name>
+
+Shows:
+Network name
+Gateway
+IP address
+MAC address
+
+#### Embedded DNS
+Docker provides built-in DNS
+DNS server IP: 127.0.0.11
+Containers resolve each other by container name
+
+Example
+mysql.connect("mysql")
+(no IP needed)
+
 ## Docker Storage
-Containers are ephemeral, so Docker provides storage options.
 
-Volumes are managed by Docker and are best for production.  
-Bind mounts link host directories to containers.  
-Tmpfs stores data in memory.
+### Docker Storage (File System)
+Docker stores all data inside:
+/var/lib/docker
+│
+├── aufs / overlay2        → Image & container layers
+├── containers             → Container metadata & logs
+├── image                  → Image metadata
+└── volumes                → Persistent data
 
-Volumes allow data persistence even after container deletion.
+### Layered Architecture 
+Each Dockerfile instruction creates a layer:
+Base OS layer (Ubuntu)
+apt package changes
+pip package changes
+Source code
+Entrypoint / CMD
+
+### Image Build Layers (Read Only)
+
+Layer 5 ── ENTRYPOINT / CMD
+   ↑
+Layer 4 ── Application Source Code
+   ↑
+Layer 3 ── pip package installs
+   ↑
+Layer 2 ── apt package installs
+   ↑
+Layer 1 ── Base OS (Ubuntu)
+
+Created when `docker build` is executed
+
+### Container Runtime Layer (Read Write)
+
+Layer 6 ── Container Layer (RW)
+   ↑
+   └── Created when `docker run` is executed
+   └── Stores runtime file changes
+   └── Deleted when container is removed
+
+### Complete View
+
+Read Write
+──────────
+Layer 6 ── Container Layer
+──────────
+
+Read Only
+──────────
+Layer 5 ── ENTRYPOINT
+Layer 4 ── Source Code
+Layer 3 ── pip packages
+Layer 2 ── apt packages
+Layer 1 ── Base OS
+──────────
+
+### Docker Build Caching 
+If a layer does not change, Docker reuses cache
+Only layers after the change are rebuilt
+Faster builds
+
+Example:
+Code change → only source code layer rebuilt
+
+Dependency change → dependency + below layers rebuilt
+
+Container Layer (Runtime)
+Added when you run a container
+
+Read–Write layer
+Exists only while container is running
+Deleted when container is removed
+
+Image Layers → Read Only
+Container Layer → Read Write
+
+## Copy-on-Write 
+Copy-on-Write is a storage optimization technique used by Docker to save disk space and improve performance
+
+Docker images are built from multiple read-only layers
+When a container is created, Docker adds a thin writable layer on top of these image layers
+
+### How it works
+Image layers are read-only
+Multiple containers can share the same image layers
+No data is copied at container startup
+
+### When Copy-on-Write happens
+If a container reads a file, it is read directly from the image layer
+If a container modifies a file:
+Docker copies that file from the image layer
+The copy is placed in the container’s writable layer
+All changes happen only in the container layer
+
+### Key points
+Only the modified files are copied
+Original image layers remain unchanged
+Each container has its own writable layer
+Deleting the container deletes all its changes
+
+## Flow Diagram
+
+Image Layers (Read Only)
+┌──────────────────────────────┐
+│            app.py            │
+│        (Read Only Layer)     │
+└──────────────────────────────┘
+               │
+               │ container starts
+               ▼
+Container Layer (Read + Write)
+┌──────────────────────────────┐
+│            app.py            │
+│        (Copied on Write)     │
+│                              │
+│           temp.txt           │
+│        (New File Created)    │
+└──────────────────────────────┘
+
+### Flow Explanation 
+app.py (Image Layer, Read Only)
+        ↓ write attempt
+app.py (Copied to Container Layer)
+        ↓
+Changes happen only in Container Layer
+
+## Docker Volumes Concept
+Docker volumes are used to persist data generated by containers  
+By default container writable data lives inside the container layer which is temporary  
+Volumes store data outside the container lifecycle so data survives container restart or removal  
+
+Volumes are managed by Docker and stored inside the Docker host filesystem  
+
+Default location on host  
+/var/lib/docker/volumes
+
+### Why Volumes Are Needed
+Containers are ephemeral by nature  
+If a container is deleted all data inside its writable layer is lost  
+Databases like MySQL must store data persistently  
+Volumes solve this problem by separating application data from the container  
+
+### Volume Layer
+
+The volume layer is read write  
+It exists outside the container  
+Multiple containers can attach to the same volume  
+
+## Volume Types 
+
+### Named Volume
+Created and managed by Docker  
+
+Command concept  
+docker volume create data_volume  
+
+Physical location on host  
+/var/lib/docker/volumes/data_volume  
+
+### Bind Mount
+Uses an existing host directory  
+
+Example host path  
+/data/mysql  
+
+This is directly mounted into the container  
+
+### Read Write Behavior
+Image layer : Read only  
+Container layer : Read write  
+Volume : Read write and persistent  
+
+### What Happens When Container Is Deleted
+Container layer is removed  
+Image layer remains unchanged  
+Volume data remains intact  
+
+When a new container is attached to the same volume existing data is reused 
+
+### Docker Volumes Using --mount 
+The --mount flag is the newer and more explicit way to attach storage to containers  
+It is recommended over the older -v syntax for clarity and readability  
+
+### Basic --mount Structure
+type defines the mount kind  
+source defines the volume name or host path  
+target defines the container path  
+
+#### Named Volume Using --mount
+Command example  
+docker run --mount type=volume,source=data_volume,target=/var/lib/mysql mysql  
+
+#### Bind Mount Using --mount
+Command example  
+docker run --mount type=bind,source=/data/mysql,target=/var/lib/mysql mysql  
+
+## Docker Storage Drivers
+Docker storage drivers control how image layers and container writable layers are stored on disk  
+They implement the layered filesystem used by Docker  
+
+Only one storage driver is active per Docker host  
+
+### Common Storage Drivers
+
+AUFS  
+Legacy layered filesystem  
+Rarely used today  
+
+ZFS  
+Advanced filesystem with snapshots  
+Requires ZFS on host  
+
+BTRFS  
+Modern filesystem with snapshot support  
+Requires BTRFS filesystem  
+
+Device Mapper  
+Block level storage driver  
+Older and slower  
+
+Overlay  
+Union filesystem using overlayfs  
+
+Overlay2  
+Improved overlay driver  
+Default and recommended for Linux 
 
 ## Docker Compose
 Docker Compose is used to run multiple services together such as backend, frontend, and database. Configuration is written in docker-compose.yml. With one command, all services can be started, stopped, and rebuilt. It is widely used in development and testing environments.

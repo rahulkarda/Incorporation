@@ -299,15 +299,6 @@ Just starting few characters of container id is enough
 
 Now you are connected again to the running container logs and input
 
-## Docker Environment Variables
-Environment variables allow dynamic configuration of containers without changing code. They are commonly used for database URLs, API keys, and application modes
-
-They can be passed using:
-docker run -e KEY=value image  
-or defined inside Dockerfile and docker-compose.yml.
-
-This improves security and portability
-
 ## Docker Images
 Images are immutable templates used to create containers. They are built in layers, which improves caching and reduces build time. Images are created using Dockerfiles that define base image, dependencies, and startup commands. Images can be versioned using tags
 
@@ -372,11 +363,198 @@ docker logs -f <container-id>
 Shows: Container output logs
 Option: -f → follow live logs
 
+## Build a Docker image from a Dockerfile
+
+1. Go to the directory with the Dockerfile
+cd path/to/project
+
+Make sure the file name is exactly:
+Dockerfile
+
+2. Build the image
+docker build -t my-image:1.0 .
+
+Meaning:
+docker build → build an image
+-t my-image:1.0 → name and tag
+. → build context (current directory)
+
+3. Verify the image
+docker images
+
+4. Run the image
+docker run -it my-image:1.0
+
+## Docker Environment Variables
+Environment variables allow dynamic configuration of containers without changing code. They are commonly used for database URLs, API keys, and application modes
+
+They can be passed using:
+docker run -e KEY=value image  
+or defined inside Dockerfile and docker-compose.yml.
+
+This improves security and portability
+
+### Docker Environment Variables
+docker run -e MY_VAR=value <image>
+docker exec <container-id> env
+
+Shows/sets: Environment variables inside container
+Use: Configure container behavior, debugging
+
+### Inspect Environment Variables
+docker inspect <container-id>
+
+Shows:
+Env variables under "Config" → "Env"
+Use: Check container configuration and environment
+
+### Check OS/Release Info in Container
+docker run python:3.6 cat /etc/*release*
+
+Meaning:
+Runs a Python 3.6 container temporarily
+Prints OS release info (/etc/os-release)
+Use: Check container OS, version, distribution
+
+## How to Create Your Own Image
+Dockerfile
+FROM ubuntu
+RUN apt-get update
+RUN apt-get install python
+RUN pip install flask
+RUN pip install flask-mysql
+COPY . /opt/source-code
+ENTRYPOINT FLASK_APP=/opt/source-code/app.py flask run
+
+### Steps:
+OS – Ubuntu (Base image)
+
+Update apt repo
+Install dependencies using apt
+
+Install Python dependencies using pip
+
+Copy source code to /opt folder
+
+Run web server using flask command
+
+### Dockerfile Format
+INSTRUCTION   ARGUMENT
+
+Example:
+FROM ubuntu
+
+Instruction Meaning:
+FROM → Start from base OS or image
+RUN → Install all dependencies
+COPY → Copy source code
+ENTRYPOINT → Specify startup command
+
+### Build & Push Image
+docker build Dockerfile -t rahul/my-custom-app
+docker push mmumshad/my-custom-app
+
 ## Docker CMD vs Entrypoint
 CMD defines default arguments for a container and can be overridden at runtime
 ENTRYPOINT defines the main executable and is harder to override
 
 Best practice is to use ENTRYPOINT for application execution and CMD for default parameters
+
+## Layered Architecture (Docker Image)
+Each Dockerfile instruction creates one layer in the image
+
+### Dockerfile:
+FROM ubuntu
+RUN apt-get update && apt-get -y install python
+RUN pip install flask flask-mysql
+COPY . /opt/source-code
+ENTRYPOINT FLASK_APP=/opt/source-code/app.py flask run
+
+### Image Layers
+Layer 1 – Base Ubuntu layer
+Layer 2 – Changes in apt packages
+Layer 3 – Changes in pip packages
+Layer 4 – Source code
+Layer 5 – Entrypoint command
+
+### Key Points:
+Docker images are built layer by layer
+Each instruction = new layer
+Layers are cached and reused
+Only changed layers are rebuilt
+Makes builds faster and efficient
+
+### View Layers
+docker history <image-name>
+
+Shows:
+Layer size
+Command used
+Creation time
+
+### Benefit of Layered Architecture
+Faster builds
+Smaller updates
+Better caching
+Efficient storage 
+
+## Docker Caching in Build
+Docker builds images layer by layer
+Each successful layer is stored in cache
+
+### What Happens on Build Failure
+If build fails at Layer N:
+Layers 1 to N-1 are already cached
+Docker will reuse cached layers next build
+Only failed layer and below are rebuilt
+
+Example:
+
+Dockerfile:
+FROM ubuntu
+RUN apt-get update
+RUN apt-get install python
+RUN pip install flask
+COPY . /app
+
+If failure happens at RUN pip install flask:
+FROM ubuntu → cached
+apt-get update → cached
+apt-get install python → cached
+pip install flask → rebuilt
+COPY → rebuilt
+
+### Why This Is Important
+Saves time
+Saves bandwidth
+Faster CI/CD builds
+Efficient debugging
+
+### When Cache Is NOT Used
+If Dockerfile line changes
+If files copied earlier change
+If --no-cache is used
+
+### Disable Cache
+docker build --no-cache -t myapp .
+
+## What Can You Containerize?
+Web browsers (Chrome, Firefox)
+CLI tools (curl, wget, bash)
+Backend applications
+Frontend applications
+Databases
+Media apps (Spotify, etc.)
+
+### Key Idea
+Anything that can run on an OS can run inside a container
+
+### Why Containerize Everything?
+Same environment everywhere
+No dependency issues
+Easy deployment
+Easy scaling
+Isolation from host system
 
 ## Docker Networking
 Docker networking enables container communication.

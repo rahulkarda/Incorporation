@@ -967,34 +967,585 @@ Improved overlay driver
 Default and recommended for Linux 
 
 ## Docker Compose
-Docker Compose is used to run multiple services together such as backend, frontend, and database. Configuration is written in docker-compose.yml. With one command, all services can be started, stopped, and rebuilt. It is widely used in development and testing environments.
+Docker Compose is used to run multiple services together such as backend, frontend, and database
+Configuration is written in docker-compose.yml
+With one command, all services can be started, stopped, and rebuilt
+It is widely used in development and testing environments
+
+### Why Docker Compose
+Run multiple containers with one command
+Manage app dependencies easily
+Keep configuration centralized
+Ideal for local development and testing
+
+### docker-compose.yml 
+Structure:
+version
+services
+networks
+volumes
+
+### Basic docker-compose.yml Example
+version: "3.8"
+
+services:
+  web:
+    image: nginx
+    ports:
+      - "8080:80"
+
+  app:
+    image: node:18
+    command: npm start
+
+### Common Docker Compose Commands
+Start all services
+docker compose up
+
+Start services in detached mode
+docker compose up -d
+
+Stop and remove containers
+docker compose down
+
+List running services
+docker compose ps
+
+View logs of services
+docker compose logs
+
+Build images
+docker compose build
+
+### Docker Run Links
+Docker links allow one container to communicate with another container
+Links create a relationship between containers using environment variables and host entries
+
+Note:
+Links are a legacy feature and are not recommended for new applications
+Docker networks are the modern alternative
+
+### Why Links Were Used
+Enable container-to-container communication
+Avoid using container IP addresses
+Provide automatic environment variables
+
+### Basic Syntax
+docker run --link <source_container>:<alias> <image>
+
+## docker compose build
+docker compose build is used to build or rebuild images defined in docker-compose.yml
+It reads the build configuration and creates Docker images before containers are started
+
+### When to Use docker compose build
+When Dockerfile changes
+When application source code changes
+When dependencies change
+Before running docker compose up
+
+### Basic Syntax
+docker compose build
+Builds all services that have a build section
+
+Build Specific Service
+docker compose build service_name
+
+### Example docker-compose.yml
+services:
+  backend:
+    build: .
+    image: backend-app
+
+  frontend:
+    build: ./frontend
+    image: frontend-app
+
+build
+Path to directory containing Dockerfile
+
+dockerfile
+Custom Dockerfile name
+
+args
+Build time variables
+
+## Docker Compose Versions
+Docker Compose file format evolved over time
+Each version adds structure and better dependency handling
+
+### Version 1
+
+No version field
+Services are defined at the root level
+Uses links for communication
+
+redis:
+  image: redis
+
+db:
+  image: postgres:9.4
+
+vote:
+  image: voting-app
+  ports:
+    - 5000:80
+  links:
+    - redis
+
+Characteristics:
+Flat structure
+Uses links
+Limited networking
+Legacy format
+
+### Version 2
+Introduced version field
+Introduced services block
+Introduced depends_on
+
+version: "2"
+services:
+  redis:
+    image: redis
+
+  db:
+    image: postgres:9.4
+
+  vote:
+    image: voting-app
+    ports:
+      - 5000:80
+    depends_on:
+      - redis
+
+Characteristics:
+Better structure
+depends_on replaces links
+User-defined networks supported
+Still widely used
+
+### Version 3
+Optimized for Docker Swarm
+Simpler syntax
+No links or depends_on for startup control
+
+version: "3"
+services:
+  redis:
+    image: redis
+
+  db:
+    image: postgres:9.4
+
+  vote:
+    image: voting-app
+    ports:
+      - 5000:80
+
+Characteristics:
+Designed for Swarm
+Uses built-in networking
+depends_on does not wait for readiness
+Most commonly used today
 
 ## Docker Registry
-A Docker registry stores images. Docker Hub is the public registry. Private registries are used in enterprises for security and compliance. Images are pushed using docker push and pulled using docker pull.
+A Docker registry stores images
+Docker Hub is the public registry
+Private registries are used in enterprises for security and compliance
+Images are pushed using docker push and pulled using docker pull
+
+### Default Docker Registry
+docker.io
+Also known as Docker Hub
+Used automatically if no registry is specified in the image name
+
+### Image Reference Format
+image: docker.io/nginx/nginx
+
+An image reference always follows this structure
+<registry>/<user-or-organization>/<image-repository>:<tag>
+
+### Registry
+docker.io
+Specifies where the image is hosted
+Can be public or private
+
+Examples:
+docker.io
+gcr.io
+quay.io
+ghcr.io
+
+### User or Organization
+nginx
+Represents the account or organization owning the image
+Helps group and manage related images
+
+### Image Repository
+nginx
+Actual image name stored inside the registry
+Contains multiple versions of the image
+
+### Image Tag
+image: docker.io/nginx/nginx:latest
+Tag identifies a specific image version
+If omitted, latest is used by default
+
+### Example Non Docker Hub Registry
+gcr.io/kubernetes-e2e-test-images/dnsutils
+
+#### Registry
+gcr.io
+
+#### Organization
+kubernetes-e2e-test-images
+
+#### Image repository
+dnsutils
+
+### Public vs Private Registries
+Public Registry
+Images are publicly accessible
+
+Private Registry
+Authentication required
+Used in enterprise environments
+
+#### Private Registry Login
+docker login registry_url
+
+## Deploy Private Docker Registry
+A private Docker registry allows you to store and manage Docker images locally
+Useful for enterprise, air-gapped, or internal environments
+
+### Step 1 Run a Private Registry
+docker run -d -p 5000:5000 --name registry registry:2
+
+Runs a Docker Registry container
+Exposes registry on port 5000
+Uses official registry image version 2
+
+### Step 2 Tag Image for Private Registry
+docker image tag my-image localhost:5000/my-image
+
+Tags local image with registry address
+Required before pushing to a private registry
+
+### Step 3 Push Image to Private Registry
+docker push localhost:5000/my-image
+
+Uploads image to the private registry running on localhost
+
+### Step 4 Pull Image from Private Registry
+docker pull localhost:5000/my-image
+
+Pulls image from the local private registry
+
+### Pull from Remote Private Registry
+docker pull 192.168.56.100:5000/my-image
+
+Pulls image from a private registry hosted on another machine
+Registry must be reachable over the network
+
+### Important Notes
+Port 5000 is the default Docker registry port
+For production use
+Enable authentication
+Use TLS certificates
+Avoid insecure registries
 
 ## Docker Engine
-Docker Engine is the core runtime that manages containers. It consists of:
-
+Docker Engine is the core runtime that manages containers
+It follows a client–server architecture
+It consists of:
 Docker Daemon for container lifecycle  
 REST API for communication  
 Docker CLI for user interaction  
+All Docker operations go through Docker Engine
 
-All Docker operations go through Docker Engine.
+### Docker Engine Architecture
+Docker Engine consists of two main parts
+Docker Daemon
+Docker REST API
+
+#### Docker Daemon
+Runs in the background
+Manages images, containers, networks, and volumes
+Performs all heavy operations
+
+#### Docker REST API
+Exposes Docker functionality over HTTP
+Used by Docker CLI and other tools
+Acts as the communication layer
+
+#### Docker CLI
+Used by users to interact with Docker
+Does not run containers directly
+Sends commands to Docker Engine via REST API
+
+#### Architecture Flow
+Docker CLI  --->  Docker REST API  --->  Docker Daemon
+
+### Local Docker Communication
+Docker CLI talks to Docker Engine on the same machine
+Communication happens over Unix socket or TCP
+
+### Remote Docker Engine Access
+Docker CLI can control a remote Docker Engine using -H flag
+docker -H=remote-docker-engine:2375
+
+Example Remote Command
+docker -H=10.123.2.1:2375 run nginx
+
+Docker CLI runs on laptop
+Docker Engine runs on remote machine
+Container is created on the remote host
+
+Default Docker Engine Port
+2375
+Used for unsecured TCP communication
+
+2376
+Used for secured TLS communication
+
+### Important Security Note
+Port 2375 is insecure
+Never expose it publicly
+Always use TLS in production environments
+
+## Containerization
+Containerization isolates applications using Linux kernel features
+Main building blocks are namespaces and cgroups
+
+### Namespace
+Namespace provides isolation
+Each container sees its own view of system resources
+
+Types of Namespaces:
+PID
+Network
+Mount
+IPC
+UTS
+User
+
+All namespaces together create process isolation
+
+#### PID Namespace
+Each container has its own process tree
+Inside a container, the first process always has PID 1
+
+PID Namespace Example
+
+Host Linux system
+
+PID 1
+PID 2
+PID 3
+PID 4
+PID 5
+PID 6
+
+Container (child system)
+
+PID 1
+PID 2
+
+Container PID 1 maps to a host PID internally
+Container cannot see host processes
+
+#### Network Namespace
+Each container has its own network stack
+
+Own IP address
+Own ports
+Own routing table
+Own interfaces
+
+Containers are isolated unless connected explicitly
+
+#### Mount Namespace
+Each container has its own filesystem view
+
+Mounts inside container do not affect host
+Volumes can be shared explicitly
+
+#### IPC Namespace
+Isolates inter process communication
+
+Shared memory
+Message queues
+Semaphores
+
+Prevents containers from talking unintentionally
+
+#### User Namespace
+Maps container users to host users
+Allows root inside container without root on host
+
+Improves security
+
+### cgroups
+cgroups control resource usage
+They do not isolate, they limit
+
+What cgroups Control:
+CPU
+Memory
+Disk I O
+Network bandwidth
+
+Each container is assigned resource limits
+
+#### cgroups Example
+Limit CPU usage
+docker run --cpus=0.5 ubuntu
+
+Limit memory usage
+docker run --memory=100m ubuntu
 
 ## Docker on Windows
-Docker uses WSL2 or Hyper-V for virtualization. WSL2 is faster and preferred. Docker Desktop integrates Linux containers smoothly with Windows.
+Two ways:
+Docker Toolbox (Legacy)
+Docker Destop for Windows (Recommended)
+
+Docker uses WSL2 or Hyper-V for virtualization
+WSL2 is faster and preferred
+Docker Desktop integrates Linux containers smoothly with Windows
+
+### Windows Containers
+Windows containers allow running applications in isolated environments on Windows OS
+They use Windows kernel features instead of Linux namespaces
+
+Types of Windows Containers:
+Windows Server Containers
+Hyper V Containers
+
+#### Windows Server Containers
+Multiple containers share the same Windows kernel
+
+Container   Container   Container
+      ↓         ↓         ↓
+           Shared Kernel
+
+Lightweight
+Fast startup
+Lower isolation
+Similar to Linux containers
+
+#### Hyper V Isolation Containers
+Each container runs with its own kernel inside a lightweight virtual machine
+
+Container + Kernel   Container + Kernel   Container + Kernel
+           ↓                ↓                ↓
+                    Host Kernel
+
+Strong isolation
+Better security
+Higher overhead compared to Windows Server containers
+
+#### Base Images
+Windows containers require Windows specific base images:
+Windows Server Core
+Nano Server
+
+##### Windows Server Core
+Larger image size
+Supports legacy applications
+More Windows APIs available
+
+##### Nano Server
+Very small image size
+Optimized for modern applications
+Best for NET Core and microservices
 
 ## Docker on Mac
-Docker runs inside a lightweight Linux VM. Docker Desktop provides easy management of containers, images, and volumes through both CLI and GUI.
+Two ways:
+Docker Toolbox (Legacy)
+Docker Desktop for Mac (Recommended)
+
+### Docker Desktop
+Modern, official solution
+Uses native virtualization (HyperKit/Apple Virtualization)
+Easier install, better performance
+Built-in UI, Kubernetes support
+Docker runs inside a lightweight Linux VM
+Docker Desktop provides easy management of containers, images, and volumes through both CLI and GUI
 
 ## Container Orchestration
-Orchestration automates container deployment, scaling, networking, health checks, and recovery. It is essential when running containers in production clusters.
+Orchestration automates container deployment, scaling, networking, health checks, and recovery
+It is essential when running containers in production clusters
 
 ## Docker Swarm
-Docker Swarm is Docker’s built-in orchestration tool. It supports services, replicas, and load balancing. It is easy to use but has limited ecosystem support compared to Kubernetes.
+Docker Swarm is Docker’s built-in orchestration tool
+It supports services, replicas, and load balancing
+It is easy to use but has limited ecosystem support compared to Kubernetes
+
+### Docker Swarm basic commands
+Initialize swarm            - docker swarm init
+Get worker join token       - docker swarm join-token worker
+Get manager join token      - docker swarm join-token manager
+Join swarm                  - docker swarm join --token <token> <ip>:2377
+List nodes                  - docker node ls
+Inspect node                - docker node inspect <node>
+Create service              - docker service create --name <name> <image>
+List services               - docker service ls
+Inspect service             - docker service inspect <service>
+View service tasks          - docker service ps <service>
+Scale service               - docker service scale <service>=<replicas>
+Update service image        - docker service update --image <image> <service>
+Remove service              - docker service rm <service>
+Deploy stack                - docker stack deploy -c docker-compose.yml <stack>
+Leave swarm                 - docker swarm leave
+Set replicas (scale)        - docker service scale <service>=<number>
+Check replicas/tasks        - docker service ps <service>
+Replicated service mode    - docker service create --replicas <n> <image>
+Create overlay network     - docker network create -d overlay <network>
+List networks              - docker network ls
+Inspect network            - docker network inspect <network>
+Attach service to network  - docker service create --network <network> <image>
+Add network to service     - docker service update --network-add <network> <service>
+Remove network from service- docker service update --network-rm <network> <service>
 
 ## Kubernetes
-Kubernetes is the most popular orchestration platform. It manages containers using Pods, Services, Deployments, ConfigMaps, and Secrets. It supports auto-scaling, self-healing, rolling updates, and high availability. Kubernetes is widely used in cloud-native production systems.
+Kubernetes is the most popular orchestration platform
+It manages containers using Pods, Services, Deployments, ConfigMaps, and Secrets
+It supports auto-scaling, self-healing, rolling updates, and high availability
+Kubernetes is widely used in cloud-native production systems
+
+Core Components:
+Pod: Smallest deployable unit
+Service: Exposes Pods to network
+Deployment: Manages updates and replicas
+ReplicaSet: Maintains Pod count
+Namespace: Logical isolation
+
+### Control Plane (Master)
+The control plane manages the cluster
+API Server: Entry point for kubectl and REST calls
+Scheduler: Chooses which node runs a Pod
+Controller Manager: Maintains desired state
+etcd: Stores cluster configuration and state
+
+### Worker Node
+Worker nodes run applications
+Kubelet: Communicates with control plane
+Container Runtime: Runs containers
+Kube-proxy: Manages networking
+
+### kubectl
+kubectl is the command-line tool used to communicate with the Kubernetes cluster
+Common kubectl Commands
+kubectl get – List resources (pods, nodes, services)
+kubectl describe – Detailed info about a resource
+kubectl apply – Create or update resources from YAML
+kubectl run - Quickly create a Pod or Deployment from an image
+kubectl delete – Remove resources
+kubectl logs – View container logs
+kubectl exec – Run command inside a pod
+kubectl scale – Scale replicas
+kubectl rollout – Manage deployments (status, undo)
 
 ## Conclusion
-Docker simplifies application delivery by standardizing environments. Combined with Kubernetes, it enables scalable, reliable, and cloud-native system architectures. Mastering Docker is a must for modern DevOps and backend engineers.
+Docker simplifies application delivery by standardizing environments
+Combined with Kubernetes, it enables scalable, reliable, and cloud-native system architectures

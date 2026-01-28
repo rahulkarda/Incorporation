@@ -1,221 +1,47 @@
-# A Beginner's Walkthrough to MongoDB: Key Concepts Simplified
+# One-Stop Solution: Installing MongoDB
 
-## What is MongoDB
-MongoDB is a NoSQL document database that stores data in JSON-like documents instead of tables and rows
+## What Is MongoDB
+MongoDB is a NoSQL document database — stores data as JSON-like documents (BSON).
+It’s widely used in modern apps for flexibility, scalability, and fast development
 
-It is used when applications need:
-High scalability
-Flexible data structure
-Fast development
-Big data handling
+## Install MongoDB
+macOS
+brew tap mongodb/brew
+brew install mongodb-community
+brew services start mongodb-community
 
-## NoSQL vs SQL
-| SQL          | MongoDB         |
-| ------------ | --------------- |
-| Tables       | Collections     |
-| Rows         | Documents       |
-| Columns      | Fields          |
-| Schema fixed | Schema flexible |
+MongoDB will now run in background
 
+On all systems, after install, start the server with:
+mongod --dbpath /path/to/data
 
-## Data Organization in MongoDB
-Database
-  → Collection
-       → Document
-            → Fields
+Then connect using the shell or tools
 
-Example document:
-{
-  "_id": 1,
-  "name": "Rahul",
-  "age": 23,
-  "skills": ["Java", "Spring", "MongoDB"]
-}
+## MongoDB Shell (mongosh)
+mongosh is Mongo’s interactive shell to run commands like:
 
-
-## Document Structure
-Documents are stored in BSON (Binary JSON) format
-
-Supports:
-Strings
-Numbers
-Arrays
-Nested objects
-Dates
-Booleans
-
-Example:
-{
-  "address": {
-    "city": "Bangalore",
-    "pincode": 560001
-  }
-}
-
-## Collections
-A collection is a group of documents
-
-Unlike SQL tables:
-Documents inside a collection can have different fields
-Schema is not strict
-
-## CRUD Operations
-Insert
-db.users.insertOne({name:"Amit", age:25})
-
-Read
+mongosh
+show dbs
+use mydb
+db.users.insertOne({ name: "Alice" })
 db.users.find()
 
-Update
-db.users.updateOne({name:"Amit"}, {$set:{age:26}})
+This lets you interact with the database directly
 
-Delete
-db.users.deleteOne({name:"Amit"})
+## MongoDB Compass (GUI Tool)
+MongoDB Compass is a visual interface to explore and manage your databases — view documents, run queries, analyze schema, manage indexes, etc
+Install Compass
+Download from the official Compass page
+Run the installer and open the app
+Enter your connection string (e.g., mongodb://localhost:27017) to connect to your local MongoDB instance
 
-## Querying Data
-Filter:
-db.users.find({age:25})
+## MongoDB in Docker 
+You can run MongoDB in Docker without local install:
+docker run -d -p 27017:27017 --name mongo mongo:latest
 
-Comparison:
-db.users.find({age: {$gt: 20}})
-
-AND condition:
-db.users.find({age:25, name:"Amit"})
-
-## Indexing
-Index improves search performance
-
-Create index:
-db.users.createIndex({name:1})
-
-Types:
-Single field
-Compound
-Text
-Unique
-
-Without index → Mongo scans full collection
-
-## Scalability
-MongoDB scales using sharding
-Data is split across multiple servers
-
-Benefits:
-Handles huge data
-High availability
-
-## Replication
-MongoDB uses Replica Set:
-Primary node
-Secondary nodes
-Automatic failover
-
-## MongoDB with Spring Boot
-
-### Dependency
-<dependency>
-  <groupId>org.springframework.boot</groupId>
-  <artifactId>spring-boot-starter-data-mongodb</artifactId>
-</dependency>
-
-### application.properties
-Local
-spring.data.mongodb.uri=mongodb://localhost:27017/journalDB
-
-### Entity
-@Document(collection="users")
-public class User {
-
- @Id
- private String id;
- private String name;
-
-}
-
-### Repository
-public interface UserRepository extends MongoRepository<User,String> {
-
-   List<User> findByName(String name);
-}
-
-Spring creates query automatically
-
-### Controller
-@RestController
-@RequestMapping("/users")
-public class UserController {
-
- @Autowired
- private UserRepository repo;
-
- @PostMapping
- public User save(@RequestBody User u){
-   return repo.save(u);
- }
-
- @GetMapping
- public List<User> getAll(){
-   return repo.findAll();
- }
-}
-
-## MySQL vs MongoDB using real examples
-
-### Basic Structure Comparison
-| MySQL    | MongoDB    |
-| -------- | ---------- |
-| Database | Database   |
-| Table    | Collection |
-| Row      | Document   |
-| Column   | Field      |
-
-### MySQL Example
-Table: users
-| id | name  | age | city   |
-| -- | ----- | --- | ------ |
-| 1  | Rahul | 23  | Bhopal |
-| 2  | Amit  | 25  | Delhi  |
-Each row must follow same structure
-
-### MongoDB Example
-Collection: users
-{ "id":1, "name":"Rahul", "age":23, "city":"Bhopal" }
-{ "id":2, "name":"Amit", "age":25 }
-Second document has no city → still valid
-
-## Schema Difference
-| MySQL                 | MongoDB              |
-| --------------------- | -------------------- |
-| Fixed schema          | Flexible schema      |
-| All rows same columns | Documents can differ |
-
-## Nested Data Example
-MySQL
-You need multiple tables:
-orders table
-order_items table
-
-MongoDB
-{
-  "orderId":1,
-  "items":[
-     {"name":"Pen","price":10},
-     {"name":"Book","price":50}
-  ]
-}
-One document stores everything
-
-### Query Example
-MySQL
-SELECT * FROM users WHERE age > 23;
-
-MongoDB
-db.users.find({age:{$gt:23}})
-
-## Scalability
-| MySQL            | MongoDB            |
-| ---------------- | ------------------ |
-| Vertical scaling | Horizontal scaling |
-| Hard to shard    | Built-in sharding  |
-
-
+## MongoDB Tools
+| Tool              | What it is              | Purpose                              |
+| ----------------- | ----------------------- | ------------------------------------ |
+| mongodb-atlas-cli | Atlas command line tool | Manage MongoDB Atlas cloud clusters  |
+| mongosh           | MongoDB shell client    | Run MongoDB queries and commands     |
+| mongod            | MongoDB server          | Runs database engine and stores data |

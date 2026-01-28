@@ -1,47 +1,155 @@
-# One-Stop Solution: Installing MongoDB
+# Creating REST API using Spring Boot
 
-## What Is MongoDB
-MongoDB is a NoSQL document database — stores data as JSON-like documents (BSON).
-It’s widely used in modern apps for flexibility, scalability, and fast development
+## What is an API
+API means:
+Application Programming Interface
+It allows one software to talk to another software
 
-## Install MongoDB
-macOS
-brew tap mongodb/brew
-brew install mongodb-community
-brew services start mongodb-community
+Example:
+Frontend app → Backend API → Database
 
-MongoDB will now run in background
+## What is REST
+REST means:
+Representational State Transfer
+It is an architecture style for designing APIs using HTTP
 
-On all systems, after install, start the server with:
-mongod --dbpath /path/to/data
+REST uses simple web concepts:
+URLs
+HTTP methods
+JSON data
 
-Then connect using the shell or tools
+## What is a REST API
+A REST API is an API that follows REST rules
+It allows clients to:
+Get data
+Send data
+Update data
+Delete data
+using HTTP methods
 
-## MongoDB Shell (mongosh)
-mongosh is Mongo’s interactive shell to run commands like:
+REST API Example
+URL:
+/users
 
-mongosh
-show dbs
-use mydb
-db.users.insertOne({ name: "Alice" })
-db.users.find()
+| Method | Meaning     |
+| ------ | ----------- |
+| GET    | Get users   |
+| POST   | Create user |
+| PUT    | Update user |
+| DELETE | Delete user |
 
-This lets you interact with the database directly
+Client → HTTP Request → REST API → HTTP Response
 
-## MongoDB Compass (GUI Tool)
-MongoDB Compass is a visual interface to explore and manage your databases — view documents, run queries, analyze schema, manage indexes, etc
-Install Compass
-Download from the official Compass page
-Run the installer and open the app
-Enter your connection string (e.g., mongodb://localhost:27017) to connect to your local MongoDB instance
+Example:
+Request:
+GET /users
 
-## MongoDB in Docker 
-You can run MongoDB in Docker without local install:
-docker run -d -p 27017:27017 --name mongo mongo:latest
+Response:
+[
+  {"id":1,"name":"Rahul"},
+  {"id":2,"name":"Amit"}
+]
 
-## MongoDB Tools
-| Tool              | What it is              | Purpose                              |
-| ----------------- | ----------------------- | ------------------------------------ |
-| mongodb-atlas-cli | Atlas command line tool | Manage MongoDB Atlas cloud clusters  |
-| mongosh           | MongoDB shell client    | Run MongoDB queries and commands     |
-| mongod            | MongoDB server          | Runs database engine and stores data |
+## REST API Characteristics
+A REST API is:
+Stateless
+Uses HTTP methods
+Uses JSON or XML
+Has clear URL structure
+Uses status codes
+
+## REST vs Normal API
+Normal API may use SOAP, XML, heavy protocols
+REST API uses HTTP + JSON → lightweight
+
+### Why REST API is popular
+Simple
+Fast
+Language independent
+Works with web, mobile, cloud
+
+## REST API in Spring Boot
+Spring Boot makes REST API easy using:
+@RestController
+@GetMapping
+@PostMapping
+JSON auto conversion
+
+## Common REST Annotations
+| Annotation      | Purpose                 |
+| --------------- | ----------------------- |
+| @RestController | Marks class as REST API |
+| @RequestMapping | Base URL                |
+| @GetMapping     | GET API                 |
+| @PostMapping    | POST API                |
+| @PutMapping     | UPDATE API              |
+| @DeleteMapping  | DELETE API              |
+| @RequestBody    | Reads JSON input        |
+| @PathVariable   | Reads URL value         |
+| @RequestParam   | Reads query param       |
+
+## Folder Structure
+controller → REST APIs
+service → business logic
+repository → DB logic
+model → data objects
+
+## Flow
+Client → REST API → Controller → Service → Repository → Database
+
+## What is POJO
+POJO means:
+Plain Old Java Object
+
+It is a simple Java class that contains only:
+Private fields
+Public getters and setters
+Constructors
+No framework dependency
+
+## Create REST Controller
+
+@RestController
+@RequestMapping("/api")
+public class HelloController {
+
+    @GetMapping("/hello")
+    public String hello() {
+        return "Hello from Spring Boot API";
+    }
+}
+
+The method is public because:
+Spring framework must be able to access and invoke it using reflection
+External HTTP requests are mapped to this method
+Non-public methods cannot be safely invoked by Spring MVC
+
+## @RequestParam vs @PathVariable
+
+### @PathVariable
+Used when value is part of the URL path
+Example URL
+/users/10
+
+Controller
+@GetMapping("/users/{id}")
+public User getUser(@PathVariable int id) {
+    return userService.getUser(id);
+}
+
+Used for resource identification
+
+2. @RequestParam
+Used when value is in the query string
+
+Example URL
+/users?id=10
+
+Controller
+@GetMapping("/users")
+public User getUser(@RequestParam int id) {
+    return userService.getUser(id);
+}
+
+Used for filtering, searching, optional values
+

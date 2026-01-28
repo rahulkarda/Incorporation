@@ -1,139 +1,106 @@
-# @Transactional Annotation in Spring Boot | @Enabletransactionmanagement
+# Mastering MongoDB Relationships in Spring Boot: @DBRef Annotation for Seamless Collection Linking
 
-## What is a Transaction
-A transaction is a group of database operations that must execute as a single unit
-Either all succeed Or all fail
+MongoDB is NoSQL, so it does not enforce joins like SQL. Relationships are handled using:
+Embedding documents
+Referencing documents
 
-### Why Transactions are needed
-Without transactions:
-Partial updates can corrupt data
-Failures leave system in inconsistent state
+Spring Boot supports referencing using @DBRef
 
-### @Transactional Annotation
-@Transactional is used to make a method execute inside a transaction
-If any exception occurs
-All DB operations are rolled back automatically
+## @DBRef Annotation
+@DBRef creates a reference from one collection to another, similar to a foreign key
 
 Example:
-@Transactional
-public void createOrder() {
-    saveOrder();
-    savePayment();
+Author Collection
+@Document("authors")
+public class Author {
+    @Id
+    private String id
+    private String name
 }
 
-If savePayment() fails → saveOrder() is rolled back
+Book Collection with reference
+@Document("books")
+public class Book {
+    @Id
+    private String id
+    private String title
 
-### Where to use
-On method
-On class
-On service layer mostly (best practice)
+    @DBRef
+    private Author author
+}
 
-### @EnableTransactionManagement
-Used to enable Spring’s annotation based transaction support
-Spring Boot enables it automatically
-So you usually don’t need to add it
+MongoDB stores only the Author ID in Book document
 
-But in pure Spring
-@EnableTransactionManagement
-@Configuration
-public class AppConfig {}
+How it looks in MongoDB:
+{
+  "_id": "1",
+  "title": "Spring Boot",
+  "author": {
+     "$ref": "authors",
+     "$id": "101"
+  }
+}
 
-### How Spring implements it
-Spring uses AOP proxy
-Method call → proxy → transaction start
-Method success → commit
-Method exception → rollback
+Lazy Loading
+@DBRef(lazy = true)
+private Author author
 
-### Default Rollback Rules
-Rollback only on:
-RuntimeException
-Error
+Loads Author only when accessed
 
-Not on checked exceptions unless configured
+## Relationship Types in MongoDB
+One to One
+Embed or DBRef
 
-### Important Attributes
-@Transactional(
-  readOnly = true,
-  propagation = Propagation.REQUIRED,
-  isolation = Isolation.READ_COMMITTED,
-  rollbackFor = Exception.class
-)
+One to Many
+List with DBRef
+@DBRef
+private List<Book> books
 
-## When MongoDB transactions work
-MongoDB supports transactions only when:
-Replica set is enabled
-Or MongoDB Atlas is used
+Many to Many
+List of references in both documents
+Embedding Example (Best Practice)
+private List<Address> addresses
 
-Standalone MongoDB → no transactions
+No DBRef, stored inside same document
 
-## When MongoTransactionManager is required
-You MUST configure MongoTransactionManager when:
-Using MongoDB
-Using @Transactional
-Performing multi-document or multi-collection operations
-MongoDB is a replica set
-
-## When MongoTransactionManager is NOT required
-You do NOT need it when:
-Only simple CRUD operations
-Single-document updates
-No @Transactional usage
-MongoDB provides document-level atomicity by default
-
-### When you must configure manually
-Using MongoDB
-Using @Transactional
-Spring Boot does NOT auto-configure MongoTransactionManager
-
-Unlike JPA:
-JpaTransactionManager → auto-configured
-MongoTransactionManager → must be defined manually
-So @Transactional will NOT work for MongoDB unless you define it
-
-## PlatformTransactionManager in Spring Boot
-PlatformTransactionManager is the core Spring interface that manages transactions across different technologies like
-JPA
-JDBC
-MongoDB
-Kafka
-JPA Hibernate
-
-### Why it exists
-Spring gives one common abstraction for transaction handling
-So @Transactional works the same for all databases
-
-### How Spring Boot uses it
-Spring Boot auto-detects the correct manager from classpath
-
-Example:
-If JPA present → JpaTransactionManager used
-If Mongo present → MongoTransactionManager used
-
-## MongoDB Transaction Error – Concise Notes
-Error: Query failed with error code 20 with name 'IllegalOperation' and error message 'Transaction numbers are only allowed on a replica set member or mongos' on server localhost:27017; nested exception is com.mongodb.MongoQueryException: Query failed with error code 20 with name 'IllegalOperation' and error message 'Transaction numbers are only allowed on a replica set member or mongos' on server localhost:27017
-Transaction numbers are only allowed on a replica set member or mongos
-
+## Auto Indexing
+spring.data.mongodb.auto-index-creation=true
 Meaning:
-You are running MongoDB in standalone mode
-Standalone MongoDB does NOT support transactions
-Transactions work only in Replica Set or Sharded Cluster
+Spring Boot automatically creates MongoDB indexes defined using:
+@Indexed
+@CompoundIndex
+@TextIndexed
 
-## What is a Replica Set
-A replica set is a group of MongoDB instances that keep the same data
+At application startup
 
-Purpose:
-High availability
-Failover
-Transaction support
-Data safety
+Example
+@Indexed(unique = true)
+private String email
 
-### Why MongoDB needs Replica Set for Transactions
-Transactions use oplog
-Rollback support
-Consistency guarantees
+MongoDB will auto-create index
 
-Standalone MongoDB does not have these
+### Why it matters
+Faster queries
+Avoid manual index creation
+Ensures uniqueness
 
-## MongoDB Atlas 
-Always runs in replica set mode
-Transactions supported by default
+## Cascade Delete in MongoDB + Spring Boot
+MongoDB does NOT support cascade delete automatically like JPA
+Spring Data MongoDB also does NOT cascade delete with @DBRef
+
+So:
+@DBRef
+private Author author;
+
+Deleting Author will NOT delete related Book documents
+
+### Why
+MongoDB has no foreign key constraints
+@DBRef is only a reference, not a relational link
+
+### How to implement Cascade Delete
+Manual cascade in service layer (Best practice)
+public void deleteAuthor(String authorId) {
+    bookRepository.deleteByAuthorId(authorId);
+    authorRepository.deleteById(authorId);
+}

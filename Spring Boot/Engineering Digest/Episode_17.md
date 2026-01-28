@@ -1,96 +1,139 @@
-# Connecting Spring Boot to MongoDB Atlas
+# @Transactional Annotation in Spring Boot | @Enabletransactionmanagement
 
-## MongoDB Atlas
-MongoDB Atlas is MongoDB’s fully managed cloud database service provided by MongoDB Inc
+## What is a Transaction
+A transaction is a group of database operations that must execute as a single unit
+Either all succeed Or all fail
 
-It runs MongoDB on cloud providers like:
-AWS
-GCP
-Azure
+### Why Transactions are needed
+Without transactions:
+Partial updates can corrupt data
+Failures leave system in inconsistent state
 
-You do not manage servers, backups, scaling, or security manually
-
-## Key Features of MongoDB Atlas
-Managed MongoDB clusters
-Automatic replica set configuration
-Automatic backups
-Auto scaling storage and compute
-High availability
-Global clusters
-Built-in security (IP whitelist, TLS, IAM)
-Monitoring and alerts
-Supports transactions by default
-
-## Why Atlas is Popular
-No server setup
-Production ready
-Transactions work by default
-Highly scalable
-Secure by default
-
-## Replica Set Concept
-Replica set = multiple MongoDB nodes storing same data
-
-Primary → handles writes
-Secondary → replicates data
-Secondary → backup
-
-## Benefits
-High availability
-Failover
-Transactions support
-
-## Sharding Concept
-Sharding = splitting data across multiple servers
-Used when data is very large
+### @Transactional Annotation
+@Transactional is used to make a method execute inside a transaction
+If any exception occurs
+All DB operations are rolled back automatically
 
 Example:
-Users 1–1M → Shard 1
-Users 1M–2M → Shard 2
-
-Benefits:
-Horizontal scaling
-High performance for big data
-
-## MongoDB Atlas Architecture
-Atlas usually uses:
-Replica sets for availability
-Sharding for scaling
-
-## Connecting Spring Boot to MongoDB Atlas
-Step 1: Create Atlas Cluster
-Go to MongoDB Atlas → Create free cluster
-
-Step 2: Create Database User
-Set username and password
-
-Step 3: Whitelist IP
-Allow your IP or 0.0.0.0/0
-
-Step 4: Get Connection String
-Example:
-mongodb+srv://username:password@cluster0.mongodb.net/mydb
-
-Step 5: Add Spring Boot Dependency
-spring-boot-starter-data-mongodb
-
-Step 6: Configure application.properties
-spring.data.mongodb.uri=mongodb+srv://username:password@cluster0.mongodb.net/mydb
-
-Step 7: Create Entity
-@Document(collection="users")
-public class User {
-    @Id
-    private String id;
-    private String name;
+@Transactional
+public void createOrder() {
+    saveOrder();
+    savePayment();
 }
 
-Step 8: Create Repository
-public interface UserRepo extends MongoRepository<User, String> { }
+If savePayment() fails → saveOrder() is rolled back
 
-Step 9: Use Service and Controller
-Normal Spring Boot flow works
+### Where to use
+On method
+On class
+On service layer mostly (best practice)
 
-Step 10: Transactions Work Automatically
-Atlas runs in replica set mode
-@Transactional works directly
+### @EnableTransactionManagement
+Used to enable Spring’s annotation based transaction support
+Spring Boot enables it automatically
+So you usually don’t need to add it
+
+But in pure Spring
+@EnableTransactionManagement
+@Configuration
+public class AppConfig {}
+
+### How Spring implements it
+Spring uses AOP proxy
+Method call → proxy → transaction start
+Method success → commit
+Method exception → rollback
+
+### Default Rollback Rules
+Rollback only on:
+RuntimeException
+Error
+
+Not on checked exceptions unless configured
+
+### Important Attributes
+@Transactional(
+  readOnly = true,
+  propagation = Propagation.REQUIRED,
+  isolation = Isolation.READ_COMMITTED,
+  rollbackFor = Exception.class
+)
+
+## When MongoDB transactions work
+MongoDB supports transactions only when:
+Replica set is enabled
+Or MongoDB Atlas is used
+
+Standalone MongoDB → no transactions
+
+## When MongoTransactionManager is required
+You MUST configure MongoTransactionManager when:
+Using MongoDB
+Using @Transactional
+Performing multi-document or multi-collection operations
+MongoDB is a replica set
+
+## When MongoTransactionManager is NOT required
+You do NOT need it when:
+Only simple CRUD operations
+Single-document updates
+No @Transactional usage
+MongoDB provides document-level atomicity by default
+
+### When you must configure manually
+Using MongoDB
+Using @Transactional
+Spring Boot does NOT auto-configure MongoTransactionManager
+
+Unlike JPA:
+JpaTransactionManager → auto-configured
+MongoTransactionManager → must be defined manually
+So @Transactional will NOT work for MongoDB unless you define it
+
+## PlatformTransactionManager in Spring Boot
+PlatformTransactionManager is the core Spring interface that manages transactions across different technologies like
+JPA
+JDBC
+MongoDB
+Kafka
+JPA Hibernate
+
+### Why it exists
+Spring gives one common abstraction for transaction handling
+So @Transactional works the same for all databases
+
+### How Spring Boot uses it
+Spring Boot auto-detects the correct manager from classpath
+
+Example:
+If JPA present → JpaTransactionManager used
+If Mongo present → MongoTransactionManager used
+
+## MongoDB Transaction Error – Concise Notes
+Error: Query failed with error code 20 with name 'IllegalOperation' and error message 'Transaction numbers are only allowed on a replica set member or mongos' on server localhost:27017; nested exception is com.mongodb.MongoQueryException: Query failed with error code 20 with name 'IllegalOperation' and error message 'Transaction numbers are only allowed on a replica set member or mongos' on server localhost:27017
+Transaction numbers are only allowed on a replica set member or mongos
+
+Meaning:
+You are running MongoDB in standalone mode
+Standalone MongoDB does NOT support transactions
+Transactions work only in Replica Set or Sharded Cluster
+
+## What is a Replica Set
+A replica set is a group of MongoDB instances that keep the same data
+
+Purpose:
+High availability
+Failover
+Transaction support
+Data safety
+
+### Why MongoDB needs Replica Set for Transactions
+Transactions use oplog
+Rollback support
+Consistency guarantees
+
+Standalone MongoDB does not have these
+
+## MongoDB Atlas 
+Always runs in replica set mode
+Transactions supported by default

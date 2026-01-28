@@ -1,113 +1,221 @@
-# Understanding ORM, JPA, and Spring Data JPA
+# A Beginner's Walkthrough to MongoDB: Key Concepts Simplified
 
-## Introduction
-Modern applications need an easy way to store, retrieve, and manage data. Instead of writing raw SQL or database-specific code, frameworks like ORM, JPA, Spring Data JPA, and MongoDB help developers work with databases in a simpler and more maintainable way
+## What is MongoDB
+MongoDB is a NoSQL document database that stores data in JSON-like documents instead of tables and rows
 
-## ORM (Object Relational Mapping)
-ORM is a technique that maps Java objects to database tables
-Classes represent tables, objects represent rows, and fields represent columns
-It removes the need to write most SQL queries manually
+It is used when applications need:
+High scalability
+Flexible data structure
+Fast development
+Big data handling
 
-Example idea
-Java Object → Database Row
+## NoSQL vs SQL
+| SQL          | MongoDB         |
+| ------------ | --------------- |
+| Tables       | Collections     |
+| Rows         | Documents       |
+| Columns      | Fields          |
+| Schema fixed | Schema flexible |
+
+
+## Data Organization in MongoDB
+Database
+  → Collection
+       → Document
+            → Fields
+
+Example document:
+{
+  "_id": 1,
+  "name": "Rahul",
+  "age": 23,
+  "skills": ["Java", "Spring", "MongoDB"]
+}
+
+
+## Document Structure
+Documents are stored in BSON (Binary JSON) format
+
+Supports:
+Strings
+Numbers
+Arrays
+Nested objects
+Dates
+Booleans
 
 Example:
-ORM connects Java classes with database tables
-If you have a Java class User and a database table users, ORM tools like Hibernate automatically map
-class fields → table columns
-object → table row
+{
+  "address": {
+    "city": "Bangalore",
+    "pincode": 560001
+  }
+}
 
-Because of this mapping, you can
-insert data using Java objects
-update data using Java objects
-fetch data as Java objects
-delete data easily
-without writing SQL for every operatio
+## Collections
+A collection is a group of documents
 
-## JPA (Java Persistence API)
-JPA is a Java standard specification for ORM
-It defines rules and annotations for mapping Java objects to relational databases
-JPA itself is not an implementation
+Unlike SQL tables:
+Documents inside a collection can have different fields
+Schema is not strict
 
-Popular implementations
-Hibernate
-EclipseLink
-Spring Data JPA
+## CRUD Operations
+Insert
+db.users.insertOne({name:"Amit", age:25})
 
-### Spring Data JPA is built on top of JPA
-It reduces boilerplate code by providing ready-made repository methods
-You can perform CRUD operations without writing SQL or JPQL
-Spring Data JPA is not a JPA implementation.
-It is built on top of JPA and only provides easier ways to use JPA
-It still needs a JPA provider like Hibernate, EclipseLink to actually talk to the database
+Read
+db.users.find()
 
-Example
-findById()
-save()
-delete()
+Update
+db.users.updateOne({name:"Amit"}, {$set:{age:26}})
 
-### MongoDB
-MongoDB is a NoSQL, document-based database.
-It stores data in JSON-like documents instead of tables and rows.
-It is schema-flexible and highly scalable.
+Delete
+db.users.deleteOne({name:"Amit"})
 
-Best for
-Large scale apps
-Flexible data structure
-High performance
+## Querying Data
+Filter:
+db.users.find({age:25})
 
-## Why JPA is not used with MongoDB
-JPA is designed for relational databases like
-MySQL
-PostgreSQL
-Oracle
+Comparison:
+db.users.find({age: {$gt: 20}})
 
-These databases store data in
-tables
-rows
-columns
-fixed schema
+AND condition:
+db.users.find({age:25, name:"Amit"})
 
-MongoDB is a NoSQL document database
-It stores data as
-collections
-documents (JSON-like)
-flexible or schema-less structure
-Because their data models are completely different,
-JPA cannot work with MongoDB.
+## Indexing
+Index improves search performance
 
-So
-JPA → SQL databases
-MongoDB → Uses its own drivers or Spring Data MongoDB
+Create index:
+db.users.createIndex({name:1})
 
-### What to use instead
-For MongoDB in Spring Boot
-Use Spring Data MongoDB, not JPA
+Types:
+Single field
+Compound
+Text
+Unique
 
+Without index → Mongo scans full collection
+
+## Scalability
+MongoDB scales using sharding
+Data is split across multiple servers
+
+Benefits:
+Handles huge data
+High availability
+
+## Replication
+MongoDB uses Replica Set:
+Primary node
+Secondary nodes
+Automatic failover
+
+## MongoDB with Spring Boot
+
+### Dependency
 <dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-data-mongodb</artifactId>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-data-mongodb</artifactId>
 </dependency>
 
-## Most used query ways in Spring Data
-1. Query Method DSL (Most common)
-Auto-generated queries from method names
+### application.properties
+Local
+spring.data.mongodb.uri=mongodb://localhost:27017/journalDB
 
-Example (JPA or Mongo)
-findByName(String name)
-findByAgeGreaterThan(int age)
-findByEmailAndStatus(String email, String status)
+### Entity
+@Document(collection="users")
+public class User {
 
-No SQL or JSON needed
-Best for simple queries
+ @Id
+ private String id;
+ private String name;
 
-2. @Query Annotation
-Custom query when method name is not enough
-@Query("select u from User u where u.age > 25")
-Mongo version uses JSON style query
+}
 
-3. Criteria API
-Used for dynamic queries at runtime
-Programmatic and flexible
-Mostly used in complex filtering scenarios
+### Repository
+public interface UserRepository extends MongoRepository<User,String> {
+
+   List<User> findByName(String name);
+}
+
+Spring creates query automatically
+
+### Controller
+@RestController
+@RequestMapping("/users")
+public class UserController {
+
+ @Autowired
+ private UserRepository repo;
+
+ @PostMapping
+ public User save(@RequestBody User u){
+   return repo.save(u);
+ }
+
+ @GetMapping
+ public List<User> getAll(){
+   return repo.findAll();
+ }
+}
+
+## MySQL vs MongoDB using real examples
+
+### Basic Structure Comparison
+| MySQL    | MongoDB    |
+| -------- | ---------- |
+| Database | Database   |
+| Table    | Collection |
+| Row      | Document   |
+| Column   | Field      |
+
+### MySQL Example
+Table: users
+| id | name  | age | city   |
+| -- | ----- | --- | ------ |
+| 1  | Rahul | 23  | Bhopal |
+| 2  | Amit  | 25  | Delhi  |
+Each row must follow same structure
+
+### MongoDB Example
+Collection: users
+{ "id":1, "name":"Rahul", "age":23, "city":"Bhopal" }
+{ "id":2, "name":"Amit", "age":25 }
+Second document has no city → still valid
+
+## Schema Difference
+| MySQL                 | MongoDB              |
+| --------------------- | -------------------- |
+| Fixed schema          | Flexible schema      |
+| All rows same columns | Documents can differ |
+
+## Nested Data Example
+MySQL
+You need multiple tables:
+orders table
+order_items table
+
+MongoDB
+{
+  "orderId":1,
+  "items":[
+     {"name":"Pen","price":10},
+     {"name":"Book","price":50}
+  ]
+}
+One document stores everything
+
+### Query Example
+MySQL
+SELECT * FROM users WHERE age > 23;
+
+MongoDB
+db.users.find({age:{$gt:23}})
+
+## Scalability
+| MySQL            | MongoDB            |
+| ---------------- | ------------------ |
+| Vertical scaling | Horizontal scaling |
+| Hard to shard    | Built-in sharding  |
+
 

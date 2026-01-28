@@ -1,106 +1,124 @@
-# Mastering MongoDB Relationships in Spring Boot: @DBRef Annotation for Seamless Collection Linking
+# Mastering Project Lombok in Java
 
-MongoDB is NoSQL, so it does not enforce joins like SQL. Relationships are handled using:
-Embedding documents
-Referencing documents
+## What is Lombok
+Lombok is a Java library that reduces boilerplate code by generating common methods at compile time using annotations
+It improves readability productivity and maintainability
+Lombok uses annotation processing to generate bytecode for common methods at compile time and injects them into the compiled class files
 
-Spring Boot supports referencing using @DBRef
+## Why Lombok is important in Spring Boot
+Spring Boot models entities DTOs and config classes which need many getters setters constructors and builders
+Lombok removes that repetition
 
-## @DBRef Annotation
-@DBRef creates a reference from one collection to another, similar to a foreign key
+## Most important Lombok annotations
+@Getter @Setter
+Generates getters and setters for fields
 
-Example:
-Author Collection
-@Document("authors")
-public class Author {
+@ToString
+Generates toString method
+
+@EqualsAndHashCode
+Generates equals and hashCode
+
+@NoArgsConstructor
+Generates no argument constructor
+
+@AllArgsConstructor
+Generates constructor with all fields
+
+@RequiredArgsConstructor
+Generates constructor for final and @NonNull fields
+
+@Data
+Shortcut for Getter Setter ToString EqualsAndHashCode RequiredArgsConstructor
+
+@Builder
+Implements builder pattern
+
+@Value
+Immutable class version of @Data
+
+@Slf4j
+Creates logger instance automatically
+
+@SneakyThrows
+Allows checked exceptions without declaring
+
+@NonNull
+Adds null check
+
+Lombok in Spring Boot layers
+Entity
+@Data
+@Entity
+public class User {
     @Id
-    private String id
+    private Long id
     private String name
 }
 
-Book Collection with reference
-@Document("books")
-public class Book {
-    @Id
-    private String id
-    private String title
-
-    @DBRef
-    private Author author
+DTO
+@Builder
+@Data
+public class UserDTO {
+    private Long id
+    private String name
 }
 
-MongoDB stores only the Author ID in Book document
-
-How it looks in MongoDB:
-{
-  "_id": "1",
-  "title": "Spring Boot",
-  "author": {
-     "$ref": "authors",
-     "$id": "101"
-  }
+Service
+@Slf4j
+@Service
+public class UserService {
+    public void process() {
+        log.info("Processing user")
+    }
 }
 
-Lazy Loading
-@DBRef(lazy = true)
-private Author author
+## Lombok vs Traditional Java
+Without Lombok
+Getters setters constructors toString equals hashCode manually
 
-Loads Author only when accessed
+With Lombok
+One annotation handles everything
 
-## Relationship Types in MongoDB
-One to One
-Embed or DBRef
+## Lombok best practices
+Use @Data carefully on Entities
+Prefer @Getter @Setter instead of @Data in production entities
 
-One to Many
-List with DBRef
-@DBRef
-private List<Book> books
+Avoid @SneakyThrows in business logic
+Use @Builder for DTOs and response models
+Use @RequiredArgsConstructor for dependency injection
 
-Many to Many
-List of references in both documents
-Embedding Example (Best Practice)
-private List<Address> addresses
-
-No DBRef, stored inside same document
-
-## Auto Indexing
-spring.data.mongodb.auto-index-creation=true
-Meaning:
-Spring Boot automatically creates MongoDB indexes defined using:
-@Indexed
-@CompoundIndex
-@TextIndexed
-
-At application startup
-
-Example
-@Indexed(unique = true)
-private String email
-
-MongoDB will auto-create index
-
-### Why it matters
-Faster queries
-Avoid manual index creation
-Ensures uniqueness
-
-## Cascade Delete in MongoDB + Spring Boot
-MongoDB does NOT support cascade delete automatically like JPA
-Spring Data MongoDB also does NOT cascade delete with @DBRef
-
-So:
-@DBRef
-private Author author;
-
-Deleting Author will NOT delete related Book documents
-
-### Why
-MongoDB has no foreign key constraints
-@DBRef is only a reference, not a relational link
-
-### How to implement Cascade Delete
-Manual cascade in service layer (Best practice)
-public void deleteAuthor(String authorId) {
-    bookRepository.deleteByAuthorId(authorId);
-    authorRepository.deleteById(authorId);
+@RequiredArgsConstructor
+@Service
+public class UserService {
+    private final UserRepository repo
 }
+
+## Add Lombok to your project
+Include the following dependency in your build configuration:
+
+Maven
+<dependency>
+    <groupId>org.projectlombok</groupId>
+    <artifactId>lombok</artifactId>
+    <version>1.18.34</version>
+    <scope>provided</scope>
+</dependency>
+
+## @Data annotation in Lombok
+@Data is a shortcut annotation that generates multiple things automatically for a class
+@Data - Equivalent to @Getter @Setter @RequiredArgsConstructor @ToString @EqualsAndHashCode
+
+What @Data generates
+For all fields in the class, Lombok creates:
+Getters for all fields
+Setters for all non-final fields
+toString()
+equals() and hashCode()
+Required arguments constructor (for final and @NonNull fields)
+
+### When to use @Data
+Best for:
+DTO
+Request / Response objects
+Simple POJOs

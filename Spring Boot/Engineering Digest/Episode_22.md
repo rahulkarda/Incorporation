@@ -1,119 +1,53 @@
-# Properties | YAML | How to pass command line arguments in Spring Boot application
+# Role Based Authorization in Spring Boot Project
 
-## Spring Boot Configuration Basics
-Spring Boot uses multiple sources to load configuration
-These sources follow a well defined priority order
+## hasRole in Spring Security
+hasRole is used to restrict access to an API or path to users having a single specific role
+If the user does not have that role, access is denied
 
-### What is Classpath
-Classpath is the location where Java and Spring Boot look for resources
+### Example Use Case
+Only users with ADMIN role should access admin APIs
 
-Includes:
-Compiled classes
-Libraries
-Configuration files
+Spring Security Configuration Example
+@Bean
+SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    http
+        .authorizeHttpRequests(auth -> auth
+            .requestMatchers("/admin/**").hasRole("ADMIN")
+            .requestMatchers("/user/**").hasRole("USER")
+            .anyRequest().authenticated()
+        )
+        .httpBasic();
 
-Common Classpath Locations
-src/main/resources/
+    return http.build();
+}
 
-### Typical files inside resources:
-application.properties
-application.yml
-static/
-templates/
+### How hasRole Works Internally
+hasRole("ADMIN")
+Spring actually checks for role
+ROLE_ADMIN
 
-## YAML in Spring Boot
-YAML stands for YAML Ain’t Markup Language
-Used for configuration instead of application.properties
+Spring automatically adds the ROLE_ prefix
 
-File name
-application.yml
+### hasRole vs hasAnyRole
+hasRole
+Allows access only if the user has one specific role
+.hasRole("ADMIN")
 
-### Why YAML
-Hierarchical
-Readable
-Best for complex configs
+hasAnyRole
+Allows access if the user has any one of the specified roles
+.hasAnyRole("ADMIN", "MANAGER")
 
-### application.properties
-Key value based configuration file
+### Access Behavior Example
+Path
+/admin
 
-Example:
-server.port=8081
-spring.application.name=my-app
-logging.level.root=INFO
+Allowed
+User with ADMIN role
 
-Easy to read
-Good for small configurations
+Denied
+User with USER or GUEST role
 
-### application.yml
-YAML based configuration file
-Hierarchical and structured
-
-Example:
-
-server:
-  port: 8081
-
-spring:
-  application:
-    name: my-app
-
-logging:
-  level:
-    root: INFO
-
-
-Better for complex configurations
-Avoids repetition
-
-### Properties vs YAML
-Properties
-Flat structure
-Simple
-Less readable for large configs
-
-YAML
-Hierarchical
-Cleaner for nested configs
-Indentation sensitive
-
-## How Spring Boot Loads Configuration
-Spring Boot automatically loads from classpath
-
-classpath:/application.properties
-classpath:/application.yml
-
-No extra configuration needed
-
-### Passing Command Line Arguments
-Command line arguments override properties and YAML values
-
-Example Command Line Argument
-java -jar app.jar --server.port=9090
-
-This overrides
-server.port=8080
-
-### Using Command Line with Maven
-mvn spring-boot:run -Dspring-boot.run.arguments=--server.port=9090
-
-### Using Command Line with Gradle
-./gradlew bootRun --args='--server.port=9090'
-
-## Order of Priority
-Highest priority wins
-
-Command line arguments
-↓
-Environment variables
-↓
-application.yml / application.properties 
-↓
-Default values
-
-## Priority Rule
-application.properties  >  application.yml
-
-application.properties wins over application.yml if both define the same property
-Both files are read from the same priority level
-But when the same key exists in both, Spring Boot applies a defined order
-So properties override YAML
+### When to Use hasRole
+When an endpoint must be restricted to exactly one role
+Admin only APIs
+Critical system operations

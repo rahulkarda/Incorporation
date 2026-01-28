@@ -1,94 +1,96 @@
-# Users of Spring Boot versions other than the one covered in the lectures
+# Connecting Spring Boot to MongoDB Atlas
 
-## Spring Security 6 Config Class:
-package net.engineeringdigest.journalApp.config;
+## MongoDB Atlas
+MongoDB Atlas is MongoDB’s fully managed cloud database service provided by MongoDB Inc
 
-import net.engineeringdigest.journalApp.service.UserDetailsServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
+It runs MongoDB on cloud providers like:
+AWS
+GCP
+Azure
 
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.Customizer;
-import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
-import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.SecurityFilterChain;
+You do not manage servers, backups, scaling, or security manually
 
-@Configuration
-@EnableWebSecurity
-public class SpringSecurity {
+## Key Features of MongoDB Atlas
+Managed MongoDB clusters
+Automatic replica set configuration
+Automatic backups
+Auto scaling storage and compute
+High availability
+Global clusters
+Built-in security (IP whitelist, TLS, IAM)
+Monitoring and alerts
+Supports transactions by default
 
-    @Autowired
-    private UserDetailsServiceImpl userDetailsService;
+## Why Atlas is Popular
+No server setup
+Production ready
+Transactions work by default
+Highly scalable
+Secure by default
 
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+## Replica Set Concept
+Replica set = multiple MongoDB nodes storing same data
 
-        return http.authorizeHttpRequests(request -> request
-                        .requestMatchers("/public/**").permitAll()
-                        .requestMatchers("/journal/**", "/user/**").authenticated()
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .anyRequest().authenticated())
-                .httpBasic(Customizer.withDefaults())
-                .csrf(AbstractHttpConfigurer::disable)
-                .build();
-    }
+Primary → handles writes
+Secondary → replicates data
+Secondary → backup
 
-    @Autowired
-    public void configureGlobal(AuthenticationManagerBuilder auth) throws Exception {
-        auth.userDetailsService(userDetailsService).passwordEncoder(passwordEncoder());
-    }
+## Benefits
+High availability
+Failover
+Transactions support
 
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
+## Sharding Concept
+Sharding = splitting data across multiple servers
+Used when data is very large
+
+Example:
+Users 1–1M → Shard 1
+Users 1M–2M → Shard 2
+
+Benefits:
+Horizontal scaling
+High performance for big data
+
+## MongoDB Atlas Architecture
+Atlas usually uses:
+Replica sets for availability
+Sharding for scaling
+
+## Connecting Spring Boot to MongoDB Atlas
+Step 1: Create Atlas Cluster
+Go to MongoDB Atlas → Create free cluster
+
+Step 2: Create Database User
+Set username and password
+
+Step 3: Whitelist IP
+Allow your IP or 0.0.0.0/0
+
+Step 4: Get Connection String
+Example:
+mongodb+srv://username:password@cluster0.mongodb.net/mydb
+
+Step 5: Add Spring Boot Dependency
+spring-boot-starter-data-mongodb
+
+Step 6: Configure application.properties
+spring.data.mongodb.uri=mongodb+srv://username:password@cluster0.mongodb.net/mydb
+
+Step 7: Create Entity
+@Document(collection="users")
+public class User {
+    @Id
+    private String id;
+    private String name;
 }
 
-## Circular Dependency in Spring Boot
-Circular dependency happens when:
-Class A depends on Class B
-Class B depends on Class A
+Step 8: Create Repository
+public interface UserRepo extends MongoRepository<User, String> { }
 
-Spring cannot decide which bean to create first
-Example
-@Service
-class A {
-    @Autowired
-    B b;
-}
+Step 9: Use Service and Controller
+Normal Spring Boot flow works
 
-@Service
-class B {
-    @Autowired
-    A a;
-}
-
-
-This causes startup failure in Spring Boot 2.6+
-
-### Why it fails now
-From Spring Boot 2.6 onward
-Circular references are disabled by default to avoid hidden design problems
-
-### How to allow circular dependency
-application.yml
-spring:
-  main:
-    allow-circular-references: true
-
-application.properties
-spring.main.allow-circular-references=true
-
-This tells Spring to allow circular injection using proxies
-
-### Should we enable it
-Not recommended for production design
-Better solution is to refactor
-
-Use constructor injection properly
-Use interface separation
-Use @Lazy on one dependency
+Step 10: Transactions Work Automatically
+Atlas runs in replica set mode
+@Transactional works directly

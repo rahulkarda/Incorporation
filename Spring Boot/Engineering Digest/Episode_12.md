@@ -1,111 +1,113 @@
-# Step-by-Step Tutorial: How to Integrate MongoDB in Your Spring Boot Application
+# Understanding ORM, JPA, and Spring Data JPA
 
-## Spring Boot Application Layers
+## Introduction
+Modern applications need an easy way to store, retrieve, and manage data. Instead of writing raw SQL or database-specific code, frameworks like ORM, JPA, Spring Data JPA, and MongoDB help developers work with databases in a simpler and more maintainable way
 
-### Controller Layer
-Handles HTTP requests and responses
-Calls service layer
-@RestController
-@RequestMapping("/users")
+## ORM (Object Relational Mapping)
+ORM is a technique that maps Java objects to database tables
+Classes represent tables, objects represent rows, and fields represent columns
+It removes the need to write most SQL queries manually
 
-### Service Layer
-Contains business logic
-Coordinates between controller and repository
-@Service
+Example idea
+Java Object → Database Row
 
-### Repository Layer
-Handles database operations
-No SQL written manually
-public interface UserRepository extends MongoRepository<User, String>
+Example:
+ORM connects Java classes with database tables
+If you have a Java class User and a database table users, ORM tools like Hibernate automatically map
+class fields → table columns
+object → table row
 
-### Model / Entity Layer
-Represents database structure
-@Document(collection = "users")
-Config Layer (optional)
-Database configuration, security, beans
+Because of this mapping, you can
+insert data using Java objects
+update data using Java objects
+fetch data as Java objects
+delete data easily
+without writing SQL for every operatio
 
-### Exception Layer
-Centralized error handling
-@ControllerAdvice
+## JPA (Java Persistence API)
+JPA is a Java standard specification for ORM
+It defines rules and annotations for mapping Java objects to relational databases
+JPA itself is not an implementation
 
-Flow
-Client → Controller → Service → Repository → MongoDB
+Popular implementations
+Hibernate
+EclipseLink
+Spring Data JPA
 
-## MongoDB Integration in Spring Boot 
+### Spring Data JPA is built on top of JPA
+It reduces boilerplate code by providing ready-made repository methods
+You can perform CRUD operations without writing SQL or JPQL
+Spring Data JPA is not a JPA implementation.
+It is built on top of JPA and only provides easier ways to use JPA
+It still needs a JPA provider like Hibernate, EclipseLink to actually talk to the database
 
-### Step 1 Project Setup
-Add dependency
-spring-boot-starter-data-mongodb
+Example
+findById()
+save()
+delete()
 
-### Step 2 Mongo Configuration
-In application.properties
-spring.data.mongodb.uri=mongodb://localhost:27017/mydb
+### MongoDB
+MongoDB is a NoSQL, document-based database.
+It stores data in JSON-like documents instead of tables and rows.
+It is schema-flexible and highly scalable.
 
-### Step 3 Mongo Entity
-@Document(collection = "users")
-public class User {
-   @Id
-   private String id;
-   private String name;
-   private int age;
-}
+Best for
+Large scale apps
+Flexible data structure
+High performance
 
-### Step 4 Repository
-public interface UserRepository extends MongoRepository<User, String> {
-   List<User> findByName(String name);
-}
+## Why JPA is not used with MongoDB
+JPA is designed for relational databases like
+MySQL
+PostgreSQL
+Oracle
 
-### Step 5 Service Layer
-@Service
-public class UserService {
-   private final UserRepository repo;
+These databases store data in
+tables
+rows
+columns
+fixed schema
 
-   public List<User> getAll() {
-      return repo.findAll();
-   }
-}
+MongoDB is a NoSQL document database
+It stores data as
+collections
+documents (JSON-like)
+flexible or schema-less structure
+Because their data models are completely different,
+JPA cannot work with MongoDB.
 
-### Step 6 Data Initialization Optional
-@Bean
-CommandLineRunner init(UserRepository repo) {
-   return args -> repo.save(new User(null,"Rahul",23));
-}
+So
+JPA → SQL databases
+MongoDB → Uses its own drivers or Spring Data MongoDB
 
-### Step 7 Controller
-@RestController
-@RequestMapping("/users")
-public class UserController {
+### What to use instead
+For MongoDB in Spring Boot
+Use Spring Data MongoDB, not JPA
 
-   @GetMapping
-   public List<User> getAll() { return service.getAll(); }
-}
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-data-mongodb</artifactId>
+</dependency>
 
-### Step 8 Test API
-Use Postman
+## Most used query ways in Spring Data
+1. Query Method DSL (Most common)
+Auto-generated queries from method names
 
-GET /users
-POST /users
+Example (JPA or Mongo)
+findByName(String name)
+findByAgeGreaterThan(int age)
+findByEmailAndStatus(String email, String status)
 
-### Step 9 Run Application
-Mongo must be running
-App starts
-CRUD works
+No SQL or JSON needed
+Best for simple queries
 
-### Step 10 Exception Handling
-@ControllerAdvice
-public class GlobalExceptionHandler {
-   @ExceptionHandler(Exception.class)
-}
+2. @Query Annotation
+Custom query when method name is not enough
+@Query("select u from User u where u.age > 25")
+Mongo version uses JSON style query
 
-## Mongo vs JPA Layer Difference
-| Layer  | JPA           | Mongo           |
-| ------ | ------------- | --------------- |
-| Entity | @Entity       | @Document       |
-| Repo   | JpaRepository | MongoRepository |
-| Query  | JPQL          | JSON style      |
-| Schema | Fixed         | Flexible        |
+3. Criteria API
+Used for dynamic queries at runtime
+Programmatic and flexible
+Mostly used in complex filtering scenarios
 
-## Simple Memory Rule
-Spring Boot always follows:
-Controller → Service → Repository → Database
-Only database type changes

@@ -1,124 +1,120 @@
-# Mastering Project Lombok in Java
+# ResponseEntity in Spring Boot | Handling HttpStatus while creating REST API
 
-## What is Lombok
-Lombok is a Java library that reduces boilerplate code by generating common methods at compile time using annotations
-It improves readability productivity and maintainability
-Lombok uses annotation processing to generate bytecode for common methods at compile time and injects them into the compiled class files
+## HTTP Status Codes 
+An HTTP status code is a three-digit numeric code returned by a web server as part of the response to an HTTP request made by a client
+HTTP status codes tell the client what happened to their request
 
-## Why Lombok is important in Spring Boot
-Spring Boot models entities DTOs and config classes which need many getters setters constructors and builders
-Lombok removes that repetition
+### Why HTTP status codes are 3 digits
+The three digits are used to classify responses clearly and systematically
 
-## Most important Lombok annotations
-@Getter @Setter
-Generates getters and setters for fields
+Each digit has meaning:
+| Digit     | Meaning                        |
+| --------- | ------------------------------ |
+| 1st digit | Response category (1xx–5xx)    |
+| 2nd digit | Specific group inside category |
+| 3rd digit | Exact condition                |
 
-@ToString
-Generates toString method
+Example
+404
+4 → Client error
+0 → General category
+4 → Resource not found
 
-@EqualsAndHashCode
-Generates equals and hashCode
+### 1xx Informational
+Request received, still processing
 
-@NoArgsConstructor
-Generates no argument constructor
+Example
+100 Continue → client can continue sending data
 
-@AllArgsConstructor
-Generates constructor with all fields
+### 2xx Success
+Request processed successfully
 
-@RequiredArgsConstructor
-Generates constructor for final and @NonNull fields
+200 OK → request successful
+201 Created → resource created
+202 Accepted → request accepted, processing later
+204 No Content → success but no response body
 
-@Data
-Shortcut for Getter Setter ToString EqualsAndHashCode RequiredArgsConstructor
+### 3xx Redirection
+Client must take another action
 
-@Builder
-Implements builder pattern
+301 Moved Permanently → URL changed permanently
+302 Found → temporary redirect
+304 Not Modified → use cached version
 
-@Value
-Immutable class version of @Data
+### 4xx Client Errors
+Client sent wrong request
 
-@Slf4j
-Creates logger instance automatically
+400 Bad Request → invalid input
+401 Unauthorized → login required
+403 Forbidden → no permission
+404 Not Found → resource not found
+409 Conflict → duplicate or conflict data
 
-@SneakyThrows
-Allows checked exceptions without declaring
+### 5xx Server Errors
+Server failed to process valid request
 
-@NonNull
-Adds null check
+500 Internal Server Error → server crash
+502 Bad Gateway → invalid upstream response
+503 Service Unavailable → server down
+504 Gateway Timeout → server took too long
 
-Lombok in Spring Boot layers
-Entity
-@Data
-@Entity
-public class User {
-    @Id
-    private Long id
-    private String name
+### Easy Memory Trick
+2xx → Success
+3xx → Redirect
+4xx → Client fault
+5xx → Server fault
+
+## ResponseEntity in Spring Boot
+The ResponseEntity class is part of the Spring Framework and is commonly used in Spring Boot applications to customize the HTTP response
+It provides methods for setting the response status, headers, and body. You can use it to return different types of data in your controller methods, such as JSON, XML, or even HTML
+
+ResponseEntity<T> represents the entire HTTP response
+It contains:
+Body
+Status code
+Headers
+
+It gives full control over API responses
+
+### Why use ResponseEntity
+Without ResponseEntity
+return user;
+Spring sends status 200 OK always
+
+With ResponseEntity
+return ResponseEntity.status(HttpStatus.CREATED).body(user);
+You control the HTTP status
+
+### Basic Syntax
+ResponseEntity<T>
+
+Example:
+ResponseEntity<User>
+
+### Common Usage
+200 OK
+return ResponseEntity.ok(user);
+
+201 Created
+return new ResponseEntity<>(user, HttpStatus.CREATED);
+
+204 No Content
+return ResponseEntity.noContent().build();
+
+400 Bad Request
+return ResponseEntity.badRequest().body("Invalid data");
+
+404 Not Found
+return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+
+500 Internal Server Error
+return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+
+### Typical REST Example
+@GetMapping("/{id}")
+public ResponseEntity<User> getUser(@PathVariable String id) {
+    return repo.findById(id)
+        .map(ResponseEntity::ok)
+        .orElse(ResponseEntity.notFound().build());
 }
 
-DTO
-@Builder
-@Data
-public class UserDTO {
-    private Long id
-    private String name
-}
-
-Service
-@Slf4j
-@Service
-public class UserService {
-    public void process() {
-        log.info("Processing user")
-    }
-}
-
-## Lombok vs Traditional Java
-Without Lombok
-Getters setters constructors toString equals hashCode manually
-
-With Lombok
-One annotation handles everything
-
-## Lombok best practices
-Use @Data carefully on Entities
-Prefer @Getter @Setter instead of @Data in production entities
-
-Avoid @SneakyThrows in business logic
-Use @Builder for DTOs and response models
-Use @RequiredArgsConstructor for dependency injection
-
-@RequiredArgsConstructor
-@Service
-public class UserService {
-    private final UserRepository repo
-}
-
-## Add Lombok to your project
-Include the following dependency in your build configuration:
-
-Maven
-<dependency>
-    <groupId>org.projectlombok</groupId>
-    <artifactId>lombok</artifactId>
-    <version>1.18.34</version>
-    <scope>provided</scope>
-</dependency>
-
-## @Data annotation in Lombok
-@Data is a shortcut annotation that generates multiple things automatically for a class
-@Data - Equivalent to @Getter @Setter @RequiredArgsConstructor @ToString @EqualsAndHashCode
-
-What @Data generates
-For all fields in the class, Lombok creates:
-Getters for all fields
-Setters for all non-final fields
-toString()
-equals() and hashCode()
-Required arguments constructor (for final and @NonNull fields)
-
-### When to use @Data
-Best for:
-DTO
-Request / Response objects
-Simple POJOs

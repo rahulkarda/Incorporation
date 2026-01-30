@@ -245,5 +245,158 @@ numbers[1] = 20;
 int [] values = {1,2,3,4,5}; //Combined declaration, creation and initialization
 
 - OOPs : Object Oriented Programming System
+A programming paradigm that uses objects and classes to design and implement software solutions
+
+Key Concepts:
+1. Class
+A class is a blueprint for creating objects. It defines the structure (fields) and behavior (methods) of objects
+2. Object 
+An object is an instance of a class. It represents a real-world entity and has attributes and behaviors
+3. Encapsulation
+Encapsulation is the practice of bundling data (fields) and methods (functions) that operate on the data into a single unit (class). It also involves restricting direct access to some components using access modifiers (e.g private, protected)
+4. Inheritance 
+Inheritance allows a class to acquire properties and methods of another class. It supports code 
+Types:
+Single - One child class inherits from one parent class
+Multilevel - A class inherits from another derived class
+Hierarchical - Multiple child classes inherit from one parent class
+
+Java does not support Multiple Inheritance
+Reason : To avoid ambiguity, especially the Diamond Problem
+Solution : Multiple inheritance is supported using interfaces
+This avoids method ambiguity by enforcing implementation
+5. Polymorphism
+Polymorphism allows methods to perform different tasks based on the object that calls them
+It can be achieved via:
+- Runtime Polymorphism (Method Overriding):
+Run-time polymorphism is achieved through method overriding, where a subclass provides a specific implementation of a method already defined in its parent class. The method to be called is determined at runtime based on the object
+- Compile-time Polymorphism (Method Overloading):
+Method Overloading in Java is a feature that allows a class to have multiple methods with the same name but different parameter lists. It enables a method to perform different tasks depending on the arguments passed to it
+6. Abstraction
+Abstraction focuses on showing only the essential details while hiding the implementation. It is achieved through abstract classes and interfaces
+
+- Constructor
+A constructor is a special method used to initialize objects
+
+Name is same as class name
+No return type
+Automatically called when object is created using new
+
+Example
+class Student {
+    int id;
+    String name;
+
+    Student(int id, String name) {
+        this.id = id;
+        this.name = name;
+    }
+}
+
+- this Keyword
+this is a reference variable that refers to the current object
+
+Uses of this
+To distinguish instance variables from parameters
+To call another constructor of the same class
+To pass current object as parameter
+
+Example
+this.id = id;      // refers to current object variable
+
+- Abstract Class
+Declared using the abstract keyword
+Can include both abstract methods (methods without a body) and concrete methods (methods with a body)
+Cannot be instantiated directly
+Acts as a blueprint for subclasses, which must implement the abstract methods
+
+- Access Modifiers
+| Access Modifier      | Scope within the Class | Scope within the Package | Scope in Subclasses (Different Package) | Scope Everywhere |
+| -------------------- | ---------------------- | ------------------------ | --------------------------------------- | ---------------- |
+| public               | Yes                    | Yes                      | Yes                                     | Yes              |
+| protected            | Yes                    | Yes                      | Yes                                     | No               |
+| default (no keyword) | Yes                    | Yes                      | No                                      | No               |
+| private              | Yes                    | No                       | No                                      | No               |
+
+- Interface 
+Class -> Blueprint for object
+Interface -> Blueprint for class
+By Interface, we achieve abstraction and multiple inheritance
+It can have abstract methods, static constants, static methods and default methods
+
+- Static Methods in Interface
+Used for utility operations that are related to the interface but don't need instance state
+Cannot be overriden by implementing classes
+Called directly on the interface (not through instance)
+
+- Default Methods in Interface
+Provide optional functionality to implementing classes
+Can be overridden if needed
+Can use other interface methods (abstract or default)
+Called through instance
+
+- Multithreading
+The CPU, often referred to as the brain of the computer, is responsible for executing instructions from programs. It performs basic arithmetic, logic, control, and input/output operations specified by instructions
+
+- Core
+A core is an individual processing unit within a CPU
+Modern CPUs can have multiple cores, allowing them to perform multiple tasks simultaneously
+
+A quad-core processor has four cores, allowing it to perform four tasks simultaneously. For instance, one core could handle your web browser, another your music player, another a download manager, and another a background system update
+
+- Program
+A program is a set of instructions written in a programming language that tells the computer how to perform a specific task
+
+Microsoft Word is a program that allows users to create and edit documents
+
+- Process
+A process is an instance of a program that is being executed. When a program runs, the operating system creates a process to manage its execution
+
+When we open Microsoft Word, it become a process in the operating system
+
+- Thread
+A thread is the smallest unit of execution within a process. A process can have multiple threads, which share the same resources but can run independently
+
+A web browser like Google Chrome might use multiple threads for different tab, with each tab running as a separate thread
+
+- Multitasking
+Multitasking allows an operating system to run multiple processes simultaneously. On single-core CPUs, this is done through rapidly switching between tasks. On multi-core CPUs, true parallel execution occurs, with tasks distributed across cores. The OS scheduler balances the load, ensuring efficient and responsive system performance
+
+Example:
+We are browsing the internet wile listening to music and downloading a file
+
+Multitasking utilizes the capabilties of a CPU and its cores. When an operating system performs multitasking,it can assign different tasks to different cores. This is more efficient than assigning all the tasks to a single core
+
+- Multithreading
+Multithreading refers to the ability to execute multiple threads within a single process concurrently
+
+A web browser can use multithreading by having separate threads for rendering the page, running JavaScript, and managing user inputs. This makes the browser more responsive and efficient
+
+- Multitasking vs Multithreading 
+Multitasking can be achieved through multithreading where each task is divided into threads that are managed concurrently
+
+While multitasking typically refers to the running of multiple applications, multithreading is more granular, dealing with multiple threads withing the same application or process
+
+Multitasking operates at the level of processes, which are the operating system's primary units of execution
+
+Multithreading operates at the level of threads, which are smaller units within a process
+
+Multitasking allows us to run multiple applications simultaneously, improving productivity and system utilization
+
+Multithreading allows a single application to perform multiple tasks at the same time, improving application performance and responsiveness
+
+The office manager (OS) assigns different employees (processes) to work on different projects (applications) simultaneously. Each employee works on a different project independently.
+
+Within a single project (application), a team (process) of employees (threads) works on different parts of the project at the same time, collaborating and sharing resources
+
+Example: AMD Ryzen 9 5900HS Octa core
+Multitasking (Managed by OS)
+Word                                Firefox
+(User input, Spell checker)     (Music, Videos)
+
+Java provides robust support for multithreading, allowing developers to create applications that can perform multiple tasks simultaneously, improving performance and responsiveness
+
+In Java, multithreading
+
 
 

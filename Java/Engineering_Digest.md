@@ -396,7 +396,112 @@ Word                                Firefox
 
 Java provides robust support for multithreading, allowing developers to create applications that can perform multiple tasks simultaneously, improving performance and responsiveness
 
-In Java, multithreading
+In Java, multithreading is the concurrent execution of two or more threads to maximize the utilization of the CPU. Java's multithreading capabilities are part of the java.lang package, making it easy to implement concurrent execution
+
+In a single-core environment, Java's multithreading is managed by the JVM and the OS, which switch between threads to give teh illusion of concurrency. The threads share the single core, and time-slicing is used to manage execution
+
+In a multi-core environment, Java's multithreadng can take full advantage of the available cores. The JVM can distribute threads across multiple cores, allowing true parallel execution of threads
+
+- Thread
+A thread is a lightweight process, the smallest unit of processing. Java supports multithreading through its java.lang.Thread class and the java.lang.Runnable interface
+
+When a Java program starts, one thread begins running immediately, which is called the main thread. This thread is responsible for executing the main method of a program
+
+To create a new thread in Java, you can either extend the Thread class or implement the Runnable interface
+
+- Without Multithreading
+public class WithoutMultiThreading {
+
+    public static void main(String[] args) {
+
+        long startTime = System.currentTimeMillis();
+
+        long sum = 0;
+        for (int i = 1; i <= 1000000000; i++) {
+            sum += i;
+        }
+        System.out.println("Sum: " + sum);
+
+        int count = 0;
+        for (int i = 1; i <= 500000000; i++) {
+            if (i % 10 == 7) {
+                count++;
+            }
+        }
+        System.out.println("Count of numbers ending in 7: " + count);
+
+        System.out.println(
+            "Time taken: " + (System.currentTimeMillis() - startTime) + " ms"
+        );
+    }
+}
+
+- With Multithreading
+
+NumberCounter.java
+package com.ok.javainonevideo;
+
+public class NumberCounter extends Thread {
+
+    @Override
+    public void run() {
+        int count = 0;
+        for (int i = 1; i <= 500000000; i++) {
+            if (i % 10 == 7) {
+                count++;
+            }
+        }
+        System.out.println("Count of numbers ending in 7: " + count);
+    }
+}
+
+SumCalculator.java
+package com.ok.javainonevideo;
+
+public class SumCalculator implements Runnable {
+
+    @Override
+    public void run() {
+        long sum = 0;
+        for (int i = 1; i <= 1000000000; i++) {
+            sum += i;
+        }
+        System.out.println("Sum: " + sum);
+    }
+}
+
+package com.ok.javainonevideo;
+
+public class WithMultiThreading {
+
+    public static void main(String[] args) {
+
+        long startTime = System.currentTimeMillis();
+
+        NumberCounter thread1 = new NumberCounter();
+        SumCalculator sumCalculator = new SumCalculator();
+        Thread thread2 = new Thread(sumCalculator);
+
+        thread1.start();
+        thread2.start();
+
+        try {
+            thread1.join();
+            thread2.join();
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+
+        System.out.println(
+            "Time taken: " + (System.currentTimeMillis() - startTime) + " ms"
+        );
+    }
+}
+
+- Exception
+
+
+
 
 
 

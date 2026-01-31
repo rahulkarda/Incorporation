@@ -499,9 +499,135 @@ public class WithMultiThreading {
 }
 
 - Exception
+An exception is an unexpected event that occurs during program execution and disrupts the normal flow of the program
 
+Example:
+int a = 10 / 0;   // ArithmeticException
 
+- Exception Handling in Java
+Exception handling is the mechanism to handle runtime errors gracefully so the program does not crash
 
+Java uses 5 keywords:
+try
+catch
+finally
+throw
+throws
 
+- Collection Framework
+It provides a set of interfaces and classes that help in managing groups of object
 
+ Before the introduction of the Collection Framework in JDK 1.2, Java used to rely on a variety of classes like Vector, Stack, Hashtable, and arrays to store and manipulate groups of objects
 
+ These classes had several drawbacks:
+ 1. Inconsistency: Each class had a different way of managing collections, leading to confusion and a steep learning curve
+ 2. Lack of inter-operability: These classes were not designed to work together seamlessly
+ 3. No common interface: There was no common interface for all these classes, which meant you couldn't write generic algorithms that could operate on different types of collections
+
+ Iterable
+  |
+  v
+Collection
+  |
+  +----------------------+----------------------+----------------------+
+  |                      |                      |
+  v                      v                      v
+List                   Set                   Queue
+  |                      |                      |
+  v                      v                      v
+ArrayList             HashSet               LinkedList
+LinkedList             LinkedHashSet          PriorityQueue
+Vector                 TreeSet               Deque
+Stack                  EnumSet                |
+CopyOnWriteArrayList   ConcurrentSkipListSet  +-----------------------------+
+                       SortedSet              |            |               |
+                       CopyOnWriteArraySet    v            v               v
+                                            ArrayDeque   LinkedList   ConcurrentLinkedDeque
+
+                                            BlockingQueue
+                                                 |
+                                                 v
+                                            ArrayBlockingQueue
+                                            LinkedBlockingQueue
+                                            PriorityBlockingQueue
+                                            SynchronousQueue
+                                            DelayQueue
+                                            ConcurrentLinkedQueue
+- Map
+Map is not part of Collection
+Map (separate interface)
+  |
+  +----------------------+-----------------------+
+  |                      |                       |
+  v                      v                       v
+Hash-based Maps       SortedMap             ConcurrentMap
+  |                      |                       |
+  v                      v                       v
+HashMap               TreeMap               ConcurrentHashMap
+  |                      |
+  +---------+            v
+  |         |        NavigableMap
+  v         v
+LinkedHashMap   Hashtable (legacy)
+WeakHashMap
+IdentityHashMap
+                         |
+                         v
+                   ConcurrentSkipListMap
+
+- Important Collection Framework
+List --> ArrayList & LinkedList
+Set --> HashSet & LinkedHashSet
+Map --> HashMap & LinkedHashMap
+
+- ArrayList
+ArrayList < Integer > arrayList = new ArrayList();
+arrayList.add(1);
+
+ArrayList initial capacity is 0
+First allocation is 10
+Resizing happens by 1.5x
+
+- Linked List
+List < Integer > linkedList = new LinkedList<>();
+linkedList.add(1);
+
+Java LinkedList is implemented as a doubly linked list
+
+Each node stores:
+data
+reference to previous node
+reference to next node
+
+So traversal is possible in both directions
+
+- Set
+Set < Integer > set = new HashSet<>();
+set.add(1);
+
+No duplicates allowed
+Set has O(1) search (HashSet)
+HashSet uses a hash function
+Same input → same hash output → index
+
+Set < Integer > set = new LinkedHashSet<>();
+
+A HashSet + LinkedList
+Maintains insertion order
+No duplicates allowed
+
+- Map
+Map < Integer , String > map = new HashMap<>();
+map.put(1, "Rahul");
+
+Stores data in key–value pairs
+Keys are unique
+Values can be duplicate
+Map is NOT part of the Collection interface
+
+- Memory in Java
+In Java, memory is mainly divided into two areas:
+
+Stack Memory – stores primitive variables and references to objects, follows LIFO (Last In First Out)
+
+Heap Memory – stores objects and instance variables, managed by Garbage Collector (GC)

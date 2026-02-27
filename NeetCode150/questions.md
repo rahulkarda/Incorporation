@@ -108,3 +108,39 @@ return true;
 Time Complexity: O(n)
 Space Complexity: O(1)
 
+5. Max Sub array sum with k window size
+long long maximumSubarraySum(vector<int>& nums, int k) {
+        set<int> s;
+        int left = 0;
+        long long int maxSum = 0;
+        long long int curSum = 0;
+        for(int right = 0; right<nums.size();right++){
+            while(s.contains(nums[right]) || s.size()==k){
+                curSum -= nums[left];
+                s.erase(nums[left]);
+                left++;
+            }
+            curSum += nums[right];
+            s.insert(nums[right]);
+            if(s.size()==k){
+                maxSum = max(maxSum, curSum);
+            }
+        }
+        return maxSum;
+    }
+
+6. Longest Substring Without Repeating Characters
+int lengthOfLongestSubstring(string s) {
+        set<char> st;
+        int maxLen = 0;
+        int left = 0;
+        for(int right = 0; right<s.size();right++){
+            while(st.contains(s[right])){
+                st.erase(s[left]);
+                left++;
+            }
+            st.insert(s[right]);
+            maxLen = max(maxLen, right-left+1);
+        }
+        return maxLen;
+    }

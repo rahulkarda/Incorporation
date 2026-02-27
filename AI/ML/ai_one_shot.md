@@ -319,3 +319,28 @@ So, an RGB image requires **3 times more values than grayscale**.
 ## Final Summary
 - Grayscale image: **10^6 values**
 - RGB image: **3 × 10^6 values**
+
+## Transformers
+They use Self-Attention which helps them understand:
+context
+long-range dependencies
+meaning of words based on surrounding words
+
+Example:
+“I deposited money in the bank”
+vs
+“I sat near the river bank”
+
+Transformer understands which "bank" based on context
+
+## Context In LLM / ChatGPT terms
+Context = all the information the model can “see” before answering, such as:
+
+User prompt (current question)
+Previous chat history
+System / developer instructions
+Retrieved documents (RAG)
+Tool outputs (MCP / API calls)
+
+Language Model → a model trained to understand and predict/generate human language (next word/token prediction).
+Large → because it has huge number of parameters (millions to billions) and is trained on massive text data.

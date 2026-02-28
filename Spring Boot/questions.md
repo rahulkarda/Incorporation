@@ -1,8 +1,8 @@
-1. Why use @Entity, @Table, @Id, @GeneratedValue? @Entity is to denote that this class needs to be mapped to a database table, each entity class is a table and each field in the class is a column and each object is an entry/row in db @Table is used to tag the table name @Id is used to denote that this field is the primary key @GeneratedValue is used on mostly primary keys to autoincrement the values 
-* @Entity Marks the class as a JPA entity, meaning Hibernate/JPA will manage it and map it to a database table.
-* @Table(name="...") Used to specify the exact table name (useful if class name ≠ table name). Optional if table name matches class name.
-* @Id Marks the field as the Primary Key, uniquely identifying each row.
-* @GeneratedValue(strategy=...) Tells JPA how to auto-generate primary key values (like auto-increment / sequence / UUID). Common strategies: IDENTITY, SEQUENCE, AUTO.
+1. Why use @Entity, @Table, @Id, @GeneratedValue?@Entity is to denote that this class needs to be mapped to a database table, each entity class is a table and each field in the class is a column and each object is an entry/row in db@Table is used to tag the table name@Id is used to denote that this field is the primary key@GeneratedValue is used on mostly primary keys to autoincrement the values
+* @EntityMarks the class as a JPA entity, meaning Hibernate/JPA will manage it and map it to a database table.
+* @Table(name="...")Used to specify the exact table name (useful if class name ≠ table name).Optional if table name matches class name.
+* @IdMarks the field as the Primary Key, uniquely identifying each row.
+* @GeneratedValue(strategy=...)Tells JPA how to auto-generate primary key values (like auto-increment / sequence / UUID).Common strategies: IDENTITY, SEQUENCE, AUTO.
 
 Field = column
 Object = row

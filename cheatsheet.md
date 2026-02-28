@@ -165,4 +165,42 @@ Always compute mid as:
 mid = lo + (hi - lo) / 2
 Reason: Prevent overflow while keeping same midpoint and Works for any lo
 
+## For Binary Search in 2D Array
+If matrix is fully sorted like Leetcode "Search a 2D Matrix":
+int mid = low + (high - low) / 2;
+int low = 0;
+int high = m*n - 1;
+
+And convert mid:
+int row = mid / n;
+int col = mid % n;
+
+If matrix is:
+vector<vector<int>> matrix;
+
+Then:
+int m = matrix.size();        // number of rows
+int n = matrix[0].size();     // number of columns
+
+if (matrix.empty() || matrix[0].empty()){
+            return false;
+        }
+        int m = matrix.size();
+        int n = matrix[0].size();
+        int low = 0, high = m*n-1;
+        while(low<=high){
+            int mid = low + (high-low)/2;
+            int row = mid/n;
+            int col = mid%n;
+            
+            if(matrix[row][col] == target){
+                return true;
+            }else if (matrix[row][col] > target){
+                high = mid - 1;
+            }else{
+                low = mid + 1;
+            }
+        }
+
+
 

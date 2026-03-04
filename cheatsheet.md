@@ -202,5 +202,12 @@ if (matrix.empty() || matrix[0].empty()){
             }
         }
 
+## Rotated sorted array with duplicates
+If duplicates block decision:
+nums[low] == nums[mid] == nums[high]
+Shrink both sides (low++, high--), rest same code for binary search
 
-
+## Binary Search Trick
+Problem Type	        Loop Condition
+Searching value	        low <= high
+Shrinking to 1 index	low < high

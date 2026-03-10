@@ -80,3 +80,22 @@ spec:
   containers:
   - name: app
     image: nginx
+
+## What happens internally
+After running:
+kubectl apply -f deployment.yaml
+
+### Kubernetes creates
+Deployment
+   ↓
+ReplicaSet
+   ↓
+Pods
+   ↓
+Containers
+
+### Hierarchy
+Deployment
+   └── ReplicaSet
+           └── Pods
+                 └── Containers

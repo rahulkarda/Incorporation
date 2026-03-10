@@ -180,3 +180,13 @@ vector<string> arr = {"yash", "rahul", "rahul", "ayan"};
     for (string name : arr) {
         freq[name]++;
     }
+
+## Maximum Subarray (Kadane's Algorithm)
+int maxSubArray(vector<int>& nums) {
+    int curr = nums[0], best = nums[0];
+    for(int i = 1; i < nums.size(); i++){
+        curr = max(nums[i], curr + nums[i]);
+        best = max(best, curr);
+    }
+    return best;
+}

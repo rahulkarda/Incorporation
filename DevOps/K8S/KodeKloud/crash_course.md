@@ -321,7 +321,7 @@ Scheduler
 Controller Manager
 Kubelet
 
-Basically: “Kubernetes on your laptop
+Basically: “Kubernetes on your laptop"
 
 ## Kubernetes Resource Hierarchy
 Node
@@ -832,3 +832,16 @@ Fast setup
 ## Deployment Strategy
 Kubernetes:
 Rolling update → built-in (Deployment strategy)
+
+## Autoscaling Strategy
+HPA → scale pods
+VPA → scale pod resources
+CA → scale nodes
+
+HPA = most used
+CA = infra level
+VPA = special cases
+
+Real-world setup:
+HPA + Cluster Autoscaler = standard production combo
+VPA used for databases / ML workloads

@@ -18,4 +18,7 @@
 17. Orchestration Platforms
 18. K8S components
 19. Multi stage Docker builds
-20. 
+20. Image optimization
+21. Kubernetes Deployment Architecture
+22. Types of Autoscaling
+23. 

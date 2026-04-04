@@ -35,7 +35,7 @@ Root Cause Analysis (RCA)
 Post-incident review
 
 5. What a Kubernetes Deployment Manages
-A Deployment manages a set of identical Pods and ensures the desired number of replicas are running.
+A Deployment manages a set of identical Pods and ensures the desired number of replicas are running
 
 It also handles:
 Rolling updates
@@ -46,7 +46,6 @@ Self-healing
 So it is not just a YAML file, it is a controller managing pods in Kubernetes
 
 6. Four Golden Signals (Monitoring)
-
 For a production API you monitor:
 1️⃣ Latency – response time
 2️⃣ Traffic – number of requests
@@ -58,8 +57,7 @@ Grafana
 Dynatrace
 
 7. What is a Runbook
-
-A runbook is a documented step-by-step procedure used by operations teams to handle incidents or perform routine tasks.
+A runbook is a documented step-by-step procedure used by operations teams to handle incidents or perform routine tasks
 
 - Example runbook:
 Issue: Pod CrashLoopBackOff
@@ -75,7 +73,6 @@ Faster incident resolution
 Helps junior engineers handle outages
 
 8. Kubernetes Pod Restart Debugging
-
 Useful commands:
 kubectl get pods
 kubectl describe pod <pod-name>
@@ -84,7 +81,6 @@ kubectl logs <pod-name> --previous
 --previous shows logs from the previous crashed container
 
 9. What Happens When cf push Runs
-
 In Cloud Foundry:
 1️⃣ CLI uploads application code
 2️⃣ Platform detects runtime using buildpacks

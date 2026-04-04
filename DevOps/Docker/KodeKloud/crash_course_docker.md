@@ -120,7 +120,7 @@ Cloud native apps
 Dev environments
 
 VMs:
-Legacy applications\
+Legacy applications
 Strong isolation requirements
 Different OS needs
 Full system simulation
@@ -137,7 +137,7 @@ Strong isolation
 Full OS control
 
 ## Containers & VM
-In modern cloud systems, containers usually run inside virtual machines to combine VM-level isolation with container-level efficienc
+In modern cloud systems, containers usually run inside virtual machines to combine VM-level isolation with container-level efficiency
 VM gives hardware isolation
 Container gives application isolation
 
@@ -882,7 +882,6 @@ Databases like MySQL must store data persistently
 Volumes solve this problem by separating application data from the container  
 
 ### Volume Layer
-
 The volume layer is read write  
 It exists outside the container  
 Multiple containers can attach to the same volume  

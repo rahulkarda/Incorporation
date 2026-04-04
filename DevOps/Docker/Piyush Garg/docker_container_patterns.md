@@ -21,7 +21,7 @@ Your app expects JSON, but an external service returns XML
 Use an Adapter container/service that converts XML → JSON
 
 4. Ambassador Pattern
-ambassador container acts as a proxy between your app and external services
+Ambassador container acts as a proxy between your app and external services
 Handling communication, retries, or protocol translation
 Example:
 App → Ambassador → External DB

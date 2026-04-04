@@ -829,3 +829,6 @@ Local testing
 No cloud cost
 Fast setup
 
+## Deployment Strategy
+Kubernetes:
+Rolling update → built-in (Deployment strategy)

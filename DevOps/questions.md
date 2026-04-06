@@ -181,3 +181,100 @@ During this time, my mentor was a DevOps engineer, which gave me exposure to are
 This experience made me realize that DevOps plays a crucial role in bridging development and operations, ensuring that the systems we build actually run reliably at scale. That aspect of owning the system in production and improving its resilience is something I find very interesting.
 
 Because of this, I want to move closer to the infrastructure and operations side, where I can combine my development background with DevOps practices like automation, monitoring, and system reliability.
+
+14. How would you optimize a script processing 1M records?
+- Measure first (find bottleneck)
+→ top, htop, logs, profiling tools
+- Improve logic/algorithm
+→ Avoid nested loops, use efficient data structures, batch processing
+- Add parallelism
+→ Multithreading / multiprocessing / xargs -P / parallel jobs
+- Optimize memory & CPU usage
+→ Stream data instead of loading full file
+→ Reduce redundant computations
+- Reduce I/O operations
+→ Minimize disk reads/writes, use buffering
+- Use caching
+→ Avoid recomputation (e.g., Redis)
+- Optimize external calls
+→ Reduce API calls, use retries + backoff
+- Scale if needed
+→ Containers + Kubernetes autoscaling
+- Add reliability
+→ Logging, error handling, retries, idempotency
+
+15. Multithreading vs Multiprocessing
+- Multithreading (Threads inside ONE process)
+Fast, lightweight
+Shared memory → risk of race conditions
+Limited CPU usage (due to GIL in Python)
+I/O-heavy tasks (waiting time):
+API calls
+File reading
+Network requests
+
+- Multiprocessing (Multiple separate processes)
+Multiple processes → each has its own memory
+Runs truly in parallel (different CPU cores)
+CPU-heavy tasks:
+Data processing
+Image processing
+Large computations
+
+16. Liveness vs Readiness
+- Liveness probe
+→ Checks if app is alive
+→ Restarts container if failed
+- Readiness probe
+→ Checks if app is ready to serve traffic
+→ Removes pod from service if failed
+
+17. Ingress vs Load Balancer
+- Ingress
+Layer 7 (HTTP routing)
+Routes based on path/domain
+Inside cluster
+- Load Balancer
+External entry point
+Distributes traffic to services
+
+18. Health checks
+Health checks ensure application availability and are used by systems like Kubernetes to restart or reroute traffic
+
+19. Monitoring vs Observability
+- Monitoring
+“Monitoring tells you WHAT is wrong.”
+Tools: Prometheus, Grafana
+
+Tracks predefined metrics:
+CPU
+Memory
+Error rates
+Uses dashboards & alerts
+
+Example:
+“CPU usage is 90%”
+
+- Observability
+“Observability helps you understand WHY it is wrong.”
+Tools: Dynatrace, OpenTelemetry
+
+Goes deeper into system behavior
+Uses:
+Logs
+Metrics
+Traces
+
+Example:
+“CPU is 90% because a specific API is stuck due to slow DB query”
+
+20. 3 Pillars of Observability 
+1. Metrics
+Numbers over time
+Example: latency, CPU
+2. Logs
+Detailed event records
+Example: error messages
+3. Traces
+Request flow across services
+Example: API → service → DB

@@ -90,3 +90,93 @@ make deploy
 ## PHONY
 .PHONY is used to declare that a target is not a real file, but just a command/action
 .PHONY: docker-build docker-run
+
+## What is 2>&1?
+Redirect stderr (2) to wherever stdout (1) is going
+
+## /dev/null (Black hole)
+command > /dev/null 2>&1
+Ignore all output
+
+## grep & awk
+grep is used for pattern-based searching in files, while awk is used for advanced text processing like column extraction and calculations
+
+## cat app.log | grep "ERROR" | awk '{print $1, $2}' >> errors.txt
+The pipe | means:
+“Take the output (stdout) of the left command and pass it as input (stdin) to the right command”
+app.log
+   ↓ (cat)
+All lines
+   ↓ (grep)
+Only ERROR lines
+   ↓ (awk)
+First 2 columns
+   ↓ (>>)
+Stored in errors.txt
+The pipe | takes the output of one command and feeds it as input to the next, allowing chaining of commands like filtering with grep and processing with awk in a single flow
+
+## -f Flag (Follow Mode)
+Most common usage:
+tail -f app.log
+
+Means:
+Continuously watch the file as it grows (real-time logs)
+
+What happens:
+Shows last few lines of file
+Then keeps listening 
+Prints new lines as they are added
+
+Kubernetes logs
+kubectl logs -f pod-name
+Stream logs of a running pod
+
+Docker logs
+docker logs -f container-id
+
+Combine with grep 
+tail -f app.log | grep "ERROR"
+Live error monitoring
+
+## Most Common Linux Commands
+- Processes
+ps aux              # list processes
+top / htop          # live monitoring
+pgrep nginx         # get PID
+kill <PID>          # stop process
+kill -9 <PID>       # force kill
+
+- Memory
+free -h             # RAM usage
+vmstat              # detailed stats
+
+- Disk
+df -h               # disk space
+du -sh *            # folder sizes
+
+- Network
+ip a                # IP address
+ping google.com     # connectivity
+ss -tulnp           # open ports
+
+- Files
+ls -l               # list files
+cat file.txt        # view file
+find . -name file   # search file
+
+- Logs
+tail -f app.log     # live logs
+grep "ERROR" file   # search logs
+
+- System
+uname -a            # OS info
+lscpu               # CPU info
+uptime              # system load
+
+- User/Permissions
+whoami              # current user
+chmod 755 file      # permissions
+chown user:group f  # ownership
+
+- Debug Flow (1-liner)
+top → free -h → df -h → ps aux | grep app → tail -f logs

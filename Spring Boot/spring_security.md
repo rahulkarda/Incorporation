@@ -37,5 +37,17 @@ We can create a config file WebSecurityConfig for setting up security config det
 We can make all public api to permit all, admin api to have adming role then with authentication and doctor with doctor,admin role with authentication to access the api
 Passwords aren't stored directly they are encoded using encoder like BCryptPasswordEncoder
 
+## JWT
+client sends username password
+server validates and issues a jwt token
+clients uses these token to access
+if valid, server lets access if not then using refresh token it issues a new token
+
+3 parts of token - 
+header - algo,type
+payload - username, issued at, expiry
+signature - hash(secret key + header + payload)
+
+
 
 

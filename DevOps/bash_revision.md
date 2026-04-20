@@ -183,6 +183,114 @@ do
     echo "file exists"
 done
 
-part 8 continue ...
+## grep
+release_file=/etc/os-release
+grep -q "Arch" $release_file (-q : quiet mode)
 
+## || 
+grep -q "Debian" $release_file || grep -q "Ubuntu" $release file
 
+## &&
+sudo apt update && sudo apt upgrade -y
+
+## Ubuntu System Update Command
+Command	            Purpose
+apt update	        Refresh package list
+apt upgrade	        Upgrade without removing packages
+apt full-upgrade	Upgrade + resolve dependencies (may remove/install) [replacement for dist-upgrade]
+
+## for loop
+for i in {1..10}
+do
+  echo $i
+done
+
+for file in logfiles/*.log
+do
+  tar -czvf $file.tar.gz $file
+done
+Loop iterates over log files and compresses each using tar
+
+## Filesystem Hierarchy Standard (FHS)
+The Filesystem Hierarchy Standard (FHS) recommends /usr/local/bin as the appropriate location for locally installed scripts and programs managed by administrators
+Once a script is moved to a system directory like /usr/local/bin, it is recommended to change ownership to root to prevent unauthorized modifications by non-privileged users
+
+File Extensions: In Linux, file extensions like .sh are optional
+Using the shebang (#!/bin/bash) at the start of your script tells the system which interpreter to use, allowing you to run scripts simply by typing their name 
+
+Understanding $PATH: The shell finds executables by searching through the directories listed in your $PATH environment variable 
+By placing your scripts in a folder already in your $PATH (like /usr/local/bin), you can execute them from anywhere in the terminal without specifying the full file path
+
+Customizing $PATH: If you ever need to add a custom directory to your $PATH, you can use the export command to prepend the new directory to your current variable
+
+## Data Streams
+stdout - command executed successfully, printed to console (ls)
+stderr - failed command printing to console (ls /nonexistent)
+
+stdin (0) → input stream
+stdout (1) → normal output
+stderr (2) → error output
+
+command > out.txt or command 1> out.txt     # stdout
+command 2> err.txt     # stderr
+command < in.txt       # stdin
+command1 | command2    # pipe
+command > out.txt 2>&1 or command &> output.txt # both stdout + stderr
+
+## tail -f app.log
+Use case: monitor logs live (e.g., server, errors)
+
+## Functions
+check_exit_status() {
+  if [ $? -eq 0 ]; then
+    echo "Success"
+  else
+    echo "Failed"
+  fi
+}
+
+## Case Statements
+case "$var" in
+  1) command ;;
+  2) commands ;;
+  *) default_commands ;;
+esac
+
+## Scheduling Jobs
+1. at command
+Used to schedule a one-time job at a specific time in the future.
+
+Syntax:
+at <time>
+at 10:32 -f script.sh
+
+Example:
+at 10:30
+echo "Hello" > file.txt
+<Ctrl + D>
+
+atq        # list scheduled jobs
+atrm <id>  # remove a job
+
+2. CRON Jobs
+A cron job is used to schedule recurring tasks at specific times
+* * * * * command
+| | | | |
+| | | | └─ Day of week (0–7)
+| | | └── Month (1–12)
+| | └─── Day of month (1–31)
+| └──── Hour (0–23)
+└───── Minute (0–59)
+
+crontab -e (to edit the cron job)
+
+Example:
+0 10 * * * /path/to/script.sh
+Runs daily at 10:00 AM
+
+Special shortcuts:
+@reboot   # run at startup
+@daily    # once a day
+@hourly   # every hour
+
+## Arguments

@@ -294,3 +294,117 @@ Special shortcuts:
 @hourly   # every hour
 
 ## Arguments
+Arguments are values passed to a script or command.
+
+Accessing arguments:
+$0  # name of the script or command being executed
+$1  # first argument
+$2  # second
+$@  # all arguments
+$#  # number of arguments
+
+## Backup Script
+rsync 
+Used to efficiently copy/sync files and directories between locations (local or remote)
+
+Basic syntax:
+rsync [options] source destination
+
+Common example:
+rsync -av folder/ /backup/folder/
+-a → archive (preserves permissions, etc.)
+-v → verbose
+
+Remote copy:
+rsync -av file.txt user@host:/path/
+
+Useful options:
+--delete → remove extra files in destination
+-z → compress during transfer
+--progress → show progress
+--dry-run → simulates the rsync operation to preview changes safely before execution
+
+## Customize Bash Prompt (PS1) 
+PS1 controls how your terminal prompt looks
+PS1 is an environment variable used to customize the Bash prompt with dynamic info like user, host, and directory, including colors
+
+echo $PS1
+
+Basic example:
+PS1="> "
+
+Common placeholders:
+\u  # username
+\h  # hostname
+\w  # current directory
+\$  # $ (user) or # (root)
+
+Example prompt:
+PS1="\u@\h:\w\$ "
+
+Output:
+rahul@machine:/home$ 
+
+Add colors:
+PS1="\[\e[32m\]\u@\h:\w\$\[\e[0m\] "
+\e[32m → green
+\e[0m → reset
+
+Make permanent:
+Add to:
+~/.bashrc
+
+## Jobs in Linux
+fg and bg in Linux 
+Used for job control (managing running/suspended processes)
+
+bg (background)
+Resumes a stopped job in the background
+bg %1
+
+fg (foreground)
+Brings a background/suspended job to the foreground
+fg %1
+
+Example flow:
+sleep 100      # run command
+Ctrl + Z       # suspend it
+bg             # run in background
+fg             # bring back to foreground
+
+Check jobs:
+jobs
+
+## Bash Tricks
+Show a directory listing when using 'cd'
+function cd() {
+    new_directory="$*";
+    if [ $# -eq 0 ]; then
+        new_directory=${HOME};
+    fi;
+    builtin cd "${new_directory}" && /bin/ls -lhF --time-style=long-iso --color=auto --ignore=lost+found
+}
+
+Universal Extract
+function extract () {
+  if [ -f $1 ] ; then
+    case $1 in
+      *.tar.bz2)   tar xjvf $1    ;;
+      *.tar.gz)    tar xzvf $1    ;;
+      *.tar.xz)    tar xvf $1    ;;
+      *.bz2)       bzip2 -d $1    ;;
+      *.rar)       unrar2dir $1    ;;
+      *.gz)        gunzip $1    ;;
+      *.tar)       tar xf $1    ;;
+      *.tbz2)      tar xjf $1    ;;
+      *.tgz)       tar xzf $1    ;;
+      *.zip)       unzip2dir $1     ;;
+      *.Z)         uncompress $1    ;;
+      *.7z)        7z x $1    ;;
+      *.ace)       unace x $1    ;;
+      *)           echo "'$1' cannot be extracted via extract()"   ;;
+    esac
+  else
+    echo "'$1' is not a valid file"
+  fi
+}

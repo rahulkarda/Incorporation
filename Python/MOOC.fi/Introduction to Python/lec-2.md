@@ -158,3 +158,69 @@ if 10 <= number <= 20:
     print("Number is between 10 and 20")
 
 Python lets you chain comparisons like a <= x <= b for cleaner range checks
+
+## Logical Operators
+Especially in programming, logical operators are often called Boolean operators.
+
+Simplified combined conditions
+The condition x >= a and x <= b is a very common way of checking whether the number x falls within the range of a to b. An expression with this structure works the same way in most programming languages.
+
+Python also allows a simplified notation for combining conditions: a <= x <= b achieves the same result as the longer version using and. This shorter notation might be more familiar from mathematics, but it is not very widely used in Python programming, possibly because very few other programming languages have a similar shorthand.
+
+## Nested conditionals
+Conditional statements can also be nested within other conditional statements. For example, the following program checks whether a number is above zero, and then whether it is odd or even:
+
+number = int(input("Please type in a number: "))
+
+if number > 0:
+    if number % 2 == 0:
+        print("The number is even")
+    else:
+        print("The number is odd")
+else:
+    print("The number is negative or zero")
+
+With nested conditional statements it is crucial to get the indentations right. Indentations determine which branches are linked together. For example, an if branch and an else branch with the same amount of whitespace are determined to be branches of the same conditional statement.
+
+The same result can often be achieved using either nested conditional statements or conditions combined with logical operators. The example below is functionally no different from the example above, in the sense that it will print out the exactly same things with the same inputs:
+
+number = int(input("Please type in a number: "))
+
+if number > 0 and number % 2 == 0:
+    print("The number is even")
+elif number > 0 and number % 2 != 0:
+    print("The number is odd")
+else:
+    print("The number is negative or zero")
+Neither approach is intrinsically better than the other, but in different situations one or the other may seem more logical. In this particular example most people tend to find the first version with nesting to be more intuitive.
+
+## Loops 
+We have now covered conditional structures in some detail. Another central technique in programming is repetition, or iteration. Together these form the fundamental control structures any programmer must master. They are called control structures because essentially they allow you to control which lines of code get executed when. While conditional structures allow you to choose between sections of code, iteration structures allow you to repeat sections of code. They are often called loops because they allow the program to "loop back" to some line that was already executed before. The process of executing one repetition of a loop is also referred to as an iteration of the loop.
+
+With loops, it is crucial that there is always a way to exit the loop at some point in the code, otherwise the repetition could go on forever. 
+break command is executed, which exits the loop and execution continues from the first line after the while block.
+
+## Concatenating strings with the + operator
+A similar idea of incrementation works with string variables as well. The program could, for instance, keep track of all the PIN codes the user typed in:
+
+codes = ""
+attempts = 0
+
+while True:
+    code = input("Please type in your PIN: ")
+    attempts += 1
+    codes += code + ", "
+    # ...
+
+
+The helper variable is initialized to an empty string, that is, a string with no characters in it:
+
+codes = ""
+With each iteration the string gets longer, as the code the user typed in is added, along with a comma:
+
+    code = input("Please type in your PIN: ")
+    codes += code + ", "
+If the user types in the codes 1111 2222 1234, at the end of the program's execution the value of codes would be
+
+Sample output
+1111, 2222, 1234,

@@ -67,6 +67,7 @@ s[0:3]    # "pre"      — includes index 0,1,2; excludes 3
 s[4:10]   # "umptio"
 s[:3]     # "pre"      — from start
 s[4:]     # "umptious" — to end
+s[2:25]   # no error, slice stops at the end of string
 ```
 Interval `[a:b]` is **half-open**: includes `a`, excludes `b`. Length = `b - a`.
 

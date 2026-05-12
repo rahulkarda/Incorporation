@@ -184,497 +184,247 @@ def ask_for_name() -> str:    # -> str hints the return type
 ```
 Wrong types still run — hints only help readers and static analysis tools.
 
-# pass in Python means:
-“Do nothing.”
-It’s used as a placeholder when Python expects code syntactically, but you don’t want any action yet.
-Example
+## pass
+Placeholder statement — does nothing, but satisfies Python’s requirement for an indented block.
+
+```python
 if x > 0:
-    pass
+    pass                # no action yet
 
-Without pass:
+def my_function(): pass  # empty function
+class Person: pass       # empty class
+```
+`pass` does nothing. `continue` skips to the next loop iteration.
 
-if x > 0:
+## Lists
+An ordered, mutable collection of values accessed by a single variable.
 
-Error — Python expects an indented block.
-
-Common uses
-1. Empty function
-def my_function():
-    pass
-2. Empty loop
-while True:
-    pass
-3. Placeholder during development
-class Person:
-    pass
-Difference from continue
-pass → does nothing
-continue → skips to next loop iteration
-
-One-liner:
-pass is a placeholder statement that performs no action.
-
-## A Python list is a collection of values which is accessed via a single variable name. The contents of the list are written within square brackets. The values contained in the list are called items, or sometimes elements.
-
-The following command creates a new, empty list
-
-my_list = []
-whereas this command creates a list with five items in it:
-
-my_list = [7, 2, 2, 5, 2]
-Accessing items in a list
-The items in a list are indexed in exactly the same way as characters in a string. Indexing starts from zero, and the last index is the length of the list minus 1:
-
-Lists are indexed starting from 0
-A single list item can be accessed just like a single character in a string is accessed, with square brackets:
-
+```python
+my_list = []                  # empty list
 my_list = [7, 2, 2, 5, 2]
 
-print(my_list[0])
-print(my_list[1])
-print(my_list[3])
+my_list[0]      # 7  — indexing starts at 0
+my_list[-1]     # 2  — last item
+len(my_list)    # 5
 
-print("The sum of the first two items:", my_list[0] + my_list[1])
-Sample output
-7
-2
-5
-The sum of the first two items: 9
+my_list[1] = 3  # mutable — items can be reassigned (unlike strings)
+print(my_list)  # [7, 3, 2, 5, 2]
+```
 
-The entire contents of the list can also be printed out:
+## Adding Items
+```python
+my_list.append(5)        # add to end
 
-my_list = [7, 2, 2, 5, 2]
-print(my_list)
-Sample output
-[7, 2, 2, 5, 2]
+my_list.insert(0, 10)    # insert at index 0, shifts everything right
+my_list.insert(2, 20)    # insert at index 2
+```
 
-Unlike strings, lists are mutable, which means their contents can change. You can assign a new value to an item within a list, just like you can assign a new value to a variable:
+## Removing Items
+```python
+my_list.pop(2)           # remove by index — also returns the removed item
+removed = my_list.pop(2)
 
-my_list = [7, 2, 2, 5, 2]
-print(my_list)
-my_list[1] = 3
-print(my_list)
-Sample output
-[7, 2, 2, 5, 2]
-[7, 3, 2, 5, 2]
-
-The function len gives you the number of items in a list:
-
-my_list = [7, 2, 2, 5, 2]
-print(len(my_list))
-Sample output
-5
-
-## Adding items to a list
-The append method adds items to the end of a list. It works like this:
-
-numbers = []
-numbers.append(5)
-numbers.append(10)
-numbers.append(3)
-print(numbers)
-Sample output
-[5, 10, 3]
-
-The following example makes use of two separate lists:
-
-numbers = []
-shoe_sizes = []
-
-numbers.append(5)
-numbers.append(10)
-numbers.append(3)
-
-shoe_sizes.append(37)
-shoe_sizes.append(44)
-shoe_sizes.append(40)
-shoe_sizes.append(28)
-
-print("Numbers:")
-print(numbers)
-
-print("Shoe sizes:")
-print(shoe_sizes)
-The item is appended to the list on which the method is called:
-
-Sample output
-Numbers:
-[5, 10, 3]
-Shoe sizes:
-[37, 44, 40, 28]
-
-## Adding to a specific location
-If you want to specify a location in the list where an item should be added, you can use the insert method. The method adds an item at the specified index. All the items already in the list with an index equal to or higher than the specified index are moved one index further, "to the right":
-
-numbers = [1, 2, 3, 4, 5, 6]
-numbers.insert(0, 10)
-print(numbers)
-numbers.insert(2, 20)
-print(numbers)
-prints out this:
-
-Sample output
-[10, 1, 2, 3, 4, 5, 6]
-[10, 1, 20, 2, 3, 4, 5, 6]
-
-## Removing items from a list
-There are two different approaches to removing an item from a list:
-
-If the index of the item is known, you can use the method pop.
-If the contents of the item are known, you can use the method remove.
-So, the method pop takes the index of the item you want to remove as its argument. The following program removes items at indexes 2 and 3 from the list. Notice how the indexes of the remaining items change when one is removed.
-
-my_list = [1, 2, 3, 4, 5, 6]
-
-my_list.pop(2)
-print(my_list)
-my_list.pop(3)
-print(my_list)
-Sample output
-[1, 2, 4, 5, 6]
-[1, 2, 4, 6]
-
-It's useful to remember that the method pop also returns the removed item:
-
-my_list = [4, 2, 7, 2, 5]
-
-number = my_list.pop(2)
-print(number)
-print(my_list)
-Sample output
-7
-[4, 2, 2, 5]
-
-The method remove, on the other hand, takes the value of the item to be removed as its argument. For example, this program
-
-my_list = [1, 2, 3, 4, 5, 6]
-
-my_list.remove(2)
-print(my_list)
-my_list.remove(5)
-print(my_list)
-prints out this:
-
-Sample output
-[1, 3, 4, 5, 6]
-[1, 3, 4, 6]
-
-The method removes the first occurrence of the value in the list, much like the string function find returns the first occurrence of a substring:
-
-my_list = [1, 2, 1, 2]
-
-my_list.remove(1)
-print(my_list)
-my_list.remove(1)
-print(my_list)
-Sample output
-[2, 1, 2]
-[2, 2]
-
-## If the specified item is not in the list, the remove function causes an error. Just like with strings, we can check for the presence of an item with the in operator:
-
-my_list = [1, 3, 4]
-
+my_list.remove(2)        # remove first occurrence of value 2
+```
+`remove` raises an error if the value isn’t found. Guard with `in`:
+```python
 if 1 in my_list:
-    print("The list contains item 1")
+    my_list.remove(1)
+```
 
-if 2 in my_list:
-    print("The list contains item 2")
-Sample output
-The list contains item 1
-
-## Sorting lists
-The items in a list can be sorted from smallest to greatest with the method sort.
-
-my_list = [2,5,1,2,4]
-my_list.sort()
-print(my_list)
-Sample output
-[1, 2, 2, 4, 5]
-
-Notice how the method modifies the list itself. Sometimes we don't want to change the original list, so we use the function sorted instead. It returns a sorted list:
-
-my_list = [2,5,1,2,4]
-print(sorted(my_list))
-Sample output
-[1, 2, 2, 4, 5]
-
-Remember the difference between the two: sort changes the order of the original list in place, whereas sorted creates a new, ordered copy of the list. With sorted we can preserve the original order of the list:
+## Sorting
+```python
+my_list.sort()           # sorts in-place, modifies original
+sorted(my_list)          # returns new sorted copy, original unchanged
 
 original = [2, 5, 1, 2, 4]
-in_order = sorted(original)
-print(original)
-print(in_order)
-Sample output
-[2, 5, 1, 2, 4]
-[1, 2, 2, 4, 5]
+in_order = sorted(original)   # original stays [2,5,1,2,4]
+```
 
-## Maximum, minimum and sum
-The functions max and min, short for maximum and minimum, return the greatest and smallest item in a list, respectively. The function sum returns the sum of all items in a list.
-
+## max, min, sum
+```python
 my_list = [5, 2, 3, 1, 4]
+max(my_list)   # 5
+min(my_list)   # 1
+sum(my_list)   # 15
+```
 
-greatest = max(my_list)
-smallest = min(my_list)
-list_sum = sum(my_list)
+## Methods vs Functions
+- **Methods** — called on the list with `.`: `my_list.append(3)`, `my_list.sort()`
+- **Functions** — list passed as argument: `len(my_list)`, `max(my_list)`, `sorted(my_list)`
 
-print("Smallest:", smallest)
-print("Greatest:", greatest)
-print("Sum:", list_sum)
-Sample output
-Smallest: 1
-Greatest: 5
-Sum: 15
-
-## Methods vs functions
-There are two different ways of processing lists in Python, which can get confusing. For the most part you will use list methods, such as append and sort. They are used with the dot . operator on the list variable:
-
-my_list = []
-
-# method calls
-my_list.append(3)
-my_list.append(1)
-my_list.append(7)
-my_list.append(2)
-
-# another method call
-my_list.sort()
-Some functions are happy to take a list as an argument. Above we saw the functions max, min, len and sorted do just that:
-
-my_list = [3, 2, 7, 1]
-
-# function calls take the list as an argument
-greatest = max(my_list)
-smallest = min(my_list)
-length = len(my_list)
-
-print("Smallest:", smallest)
-print("Greatest:", greatest)
-print("Length of the list:", length)
-
-# another function call 
-# the list itself is an argument, the function returns a sorted copy
-in_order = sorted(my_list)
-print(in_order)
-Sample output
-Smallest: 1
-Greatest: 7
-Length of the list: 4
-[1, 2, 3, 7]
-
-## A list as an argument or a return value
-Just like the built-in functions above, our own functions can also take a list as an argument and produce a list as a return value. The following function works out the central value in an ordered list, also called the median value:
-
+## List as Argument / Return Value
+```python
 def median(my_list: list):
     ordered = sorted(my_list)
-    list_centre = len(ordered) // 2
-    return ordered[list_centre]
-The function creates an ordered version of the list given as an argument and returns the item in the very middle. Notice the integer division operator // used here. The index of a list should always be an integer.
-
-The function works like this:
+    return ordered[len(ordered) // 2]   # // for integer index
 
 shoe_sizes = [45, 44, 36, 39, 40]
-print("The median of the shoe sizes is", median(shoe_sizes))
+print(median(shoe_sizes))   # 40
+```
 
-ages = [1, 56, 34, 22, 5, 77, 5]
-print("The median of the ages is", median(ages))
-Sample output
-The median of the shoe sizes is 40
-The median of the ages is 22
-
-A function can also return a list. The following function asks the user to type in integers and returns the input as a list:
-
+Returning a list:
+```python
 def input_numbers():
     numbers = []
     while True:
-        user_input = input("Please type in an integer, leave empty to exit: ")
+        user_input = input(“Integer, empty to exit: “)
         if len(user_input) == 0:
             break
         numbers.append(int(user_input))
     return numbers
-The function makes use of a helper variable numbers, which is a list. All the numbers typed in by the user are added to the list. When the loop is exited from, the function returns the list with the statement return numbers.
+```
+Functions improve readability and reusability — the same `input_numbers()` can be called for shoe sizes, weights, heights, etc.
 
-Calling the function like this
+## for Loop (Definite Iteration)
+`while` = indefinite (runs until condition false). `for` = definite (runs once per item).
 
-numbers = input_numbers()
-
-print("The greatest number is", max(numbers))
-print("The median of the numbers is", median(numbers))
-could print this, for example:
-
-Sample output
-Please type in an integer, leave empty to exit: 5
-Please type in an integer, leave empty to exit: -22
-Please type in an integer, leave empty to exit: 4
-Please type in an integer, leave empty to exit: 35
-Please type in an integer, leave empty to exit: 1
-Please type in an integer, leave empty to exit:
-The greatest number is 35
-The median of the numbers is 4
-
-This small example demonstrates one of the most important uses of functions: they can help you divide your code into smaller, easily understandable and logical wholes.
-
-Of course the same functionality could be achieved without writing any of our own functions:
-
-numbers = []
-while True:
-    user_input = input("Please type in an integer, leave empty to exit: ")
-    if len(user_input) == 0:
-        break
-    numbers.append(int(user_input))
-
-ordered = sorted(numbers)
-list_centre = len(ordered) // 2
-median = ordered[list_centre]
-
-print("The greatest number is", max(numbers))
-print("The median of the numbers is", median)
-In this version, following the programming logic is more difficult, as it is no longer clear which commands are a part of which functionality. The code fulfils the same purposes - reading in input, calculating the median value, and so on - but the structure is less clear.
-
-Organising your code into separate functions will improve you program's readability, but also make it easier to handle logical wholes. This in turn helps you verify that the program works as intended, as each function can be tested separately.
-
-Another important use for functions is making code reusable. If you need to achieve some functionality multiple times in your program, it is a good idea to create your own function and name it appropriately:
-
-print("Shoe sizes:")
-shoe_sizes = input_numbers()
-
-print("Weights:")
-weights = input_numbers()
-
-print("Heights:")
-heights = input_numbers()
-
-## There are many more ways to use lists in Python. The Python documentation is a good place to start if you want to know more.
-
-## Definite iteration
-You can use a while loop to go through the items in a list, just like we used while loops to go through strings. The following program prints out the items in the list, each on a separate line:
-
-my_list = [3, 2, 4, 5, 2]
-
-index = 0
-while index < len(my_list):
-    print(my_list[index])
-    index += 1
-Sample output
-3
-2
-4
-5
-2
-
-This obviously works, but it is a rather complicated way of going through a list, as you have to use a helper variable index to remember which item in the list you're at. Fortunately, Python offers a more intuitive way of traversing through lists, strings and other similar structures.
-
-The for loop
-When you want to go through some ready collection of items, the Python for loop will do this for you. For instance, the loop can go through all items in a list from first to last.
-
-When using a while loop the program doesn't "know" beforehand how many iterations the loop will perform. It will repeat until the condition becomes false, or the loop is otherwise broken out of. That is why it falls under indefinite iteration. With a for loop the number of iterations is determined when the loop is set up, and so it falls under definite iteration.
-
-The idea is that the for loop takes the items in the collection one by one and performs the same actions on each. The programmer does not have to worry about which item is being handled when. The syntax of the for loop is as follows:
-
-for <variable> in <collection>:
-    <block>
-The for loop takes an item in the collection, assigns it to the variable, processes the block of code, and moves on to the next item. When all items in the collection have been processed, execution of the program continues from the line after the loop.
-
-## The following program prints out all the items in a list using a for loop:
-
-my_list = [3, 2, 4, 5, 2]
-
-for item in my_list:
+```python
+for item in my_list:    # cleaner than while + manual index
     print(item)
-Sample output
-3
-2
-4
-5
-2
 
-## Compared to the example at the beginning of this section, the structure is much easier to understand. A for loop makes straightforward traversal through a collection of items very simple.
-
-The same principle applies to characters in a string:
-
-name = input("Please type in your name: ")
-
-for character in name:
+for character in name:  # works on strings too
     print(character)
-Sample output
-Please type in your name: Grace
-G
-r
-a
-c
-e
+```
 
-## The function range
-Often you know how many times you want to repeat a certain bit of code. You might, for example, wish to go through all the numbers between 1 and 100. The range function plugged into a for loop will do this for you.
+## range
+```python
+range(5)         # 0,1,2,3,4         — end is exclusive
+range(3, 7)      # 3,4,5,6
+range(1, 9, 2)   # 1,3,5,7           — step of 2
+range(6, 2, -1)  # 6,5,4,3           — negative step
 
-There are a few different ways to call the range function. The simplest way is to give the function just one argument, which signifies the end-point of the range. The end-point itself is excluded, just like with string slices. In other words, the function call range(n) provides a loop with a range from 0 to n-1:
+list(range(2, 7))    # [2,3,4,5,6]   — convert to actual list
+```
 
-for i in range(5):
-    print(i)
-Sample output
-0
-1
-2
-3
-4
+## Finding Best / Worst in a List
+Use a helper variable initialized before the loop, update it on each iteration:
 
-With two arguments, the function will return a range between the two numbers. The function range(a,b) provides a range starting from a and ending at b-1:
+```python
+best = initial_value    # depends on what you’re tracking
+for item in my_list:
+    if item is better than best:
+        best = item
+# best now holds the result
+```
 
-for i in range(3, 7):
-    print(i)
-Sample output
-3
-4
-5
-6
+## print() Formatting
 
-Finally, with a third argument you can also specify the size of the step the range takes between each value. The function call range(a, b, c) provides a range starting from a, ending at b-1, and changing by c with every step:
+Three methods:
 
-for i in range(1, 9, 2):
-    print(i)
-Sample output
-1
-3
-5
-7
+```python
+# 1. + concatenation — requires same type, cast with str()
+print("Hi " + name + " age " + str(age))
 
-A step can also be negative. Then the range will be in reversed orded. Notice the first two arguments are also flipped here:
+# 2. Comma — auto-adds spaces, works with mixed types
+print("Hi", name, "age", age)
+print("Hi", name, "age", age, sep="")    # no spaces: HiMarkage37
+print("Hi", name, "age", age, sep="\n") # each arg on new line
+print("Hi ", end=""); print("there!")   # suppress newline: "Hi there!"
 
-for i in range(6, 2, -1):
-    print(i)
-Sample output
-6
-5
-4
-3
+# 3. f-strings — most flexible
+print(f"Hi {name} age {age}")
+```
 
-## From a range to a list
-The function range returns a range object, which in many ways behaves like a list, but isn't actually one. If you try printing out the value the function returns, you will only see a description of a range object:
+**f-string format specifiers:**
+```python
+print(f"{1/3:.2f}")        # "0.33"  — 2 decimal places
+print(f"{name:15}")        # left-aligned in 15-char field
+print(f"{name:>15}")       # right-aligned in 15-char field
+```
+F-strings can also be assigned to variables and concatenated with `+`.
 
-numbers = range(2, 7)
-print(numbers)
-Sample output
-range(2, 7)
+## Slicing Strings and Lists
+The `[a:b:step]` slice syntax works identically on both strings and lists.
 
-The function list will convert a range into a list. The list will contain all the values that are in the range. The Advanced Course in Programming course, which follows this one, will shed more light on this subject.
+```python
+"exemplary"[3:7]           # "mpla"
+[3,4,2,4,6,1,2,4,2][3:7]  # [4, 6, 1, 2]
 
-numbers = list(range(2, 7))
-print(numbers)
-Sample output
-[2, 3, 4, 5, 6]
+"exemplary"[0:7:2]         # "eepa"   — every 2nd char
+[1,2,3,4,5,6,7,8][6:2:-1]  # [7,6,5,4] — reverse step
 
-## A reminder of the demands of the automatic tests
-So far, when the exercises have asked you to write functions, the templates have looked like this:
+"exemplary"[::-1]          # "yralpmexe" — reverse entire string
+```
 
-# Write your solution here
-# You can test your function by calling it within the following block
-if __name__ == "__main__":
-    sentence = "it was a dark and stormy python"
-    print(first_word(sentence))
-    print(second_word(sentence))
-    print(last_word(sentence))
-From now on there will be no more reminders in the templates to use the if __name__ == "__main__" block. However, the automatic tests will still demand its use, so you will have to add the block yourself when you test your function within the main function of your program.
+## Strings are Immutable
+Lists are mutable (items can be reassigned). Strings are not — modifying a character raises `TypeError`.
 
-NB: some exercises, like the Palindromes exercise coming up in this section, expect you to also write code which calls the function you wrote. This code should not be placed within an if __name__ == "__main__" block. The automatic tests will not execute any code within that block, so your solution will not be complete if you place your function calls there.
+```python
+my_list = [1, 2, 3]
+my_list[0] = 10           # OK — list is mutable
 
-## 
+my_string = "Hey"
+my_string[0] = "a"        # TypeError: 'str' object does not support item assignment
+my_string = my_string + "!"  # OK — reassigning the variable to a new string
+```
+
+## count and replace
+```python
+"woodchuck chuck".count("ch")   # 3 — counts non-overlapping occurrences
+[1,2,3,1,4,1].count(1)          # 3
+
+"Hi there".replace("Hi", "Hey")             # "Hey there" — replaces all occurrences
+"sheila sells".replace("she", "SHE")        # "SHEila sells"
+
+# replace returns a new string — must reassign if you want to keep the change
+my_string = my_string.replace("Python", "Java")
+```
+
+## isupper()
+```python
+"XYZ".isupper()   # True  — all uppercase
+"Abc".isupper()   # False
+```
+
+## Global Variables in Functions (Lists)
+The global variable problem applies to lists too — always use parameters, not globals:
+
+```python
+def print_reversed(names: list):
+    i = len(name_list) - 1   # BUG: uses global name_list, not parameter names
+    while i >= 0:
+        print(name_list[i])
+        i -= 1
+
+name_list = ["Steve", "Jean", "Katherine"]
+print_reversed(["Huey", "Dewey", "Louie"])  # still prints name_list!
+```
+When tests run, code inside `if __name__ == "__main__":` is skipped — so a function referencing a global assigned only in that block will fail entirely during testing.
+
+## Structuring a Larger Project
+Build in small sections, verify each part before moving on. Define a `main()` function so helper functions can be tested by commenting out the `main()` call:
+
+```python
+def grade(points):
+    pass  # implement and test this first
+
+def main():
+    all_points = []
+    # program logic here
+
+# main()  ← comment out to test helpers in isolation
+student_points = 35
+print(grade(student_points))
+```
+
+**Passing data between functions** — use arguments and return values, never globals:
+
+```python
+def input_from_user(how_many: int):
+    numbers = []
+    for i in range(how_many):
+        numbers.append(int(input(f"Number {i+1}: ")))
+    return numbers                          # returns data out
+
+def analyze(numbers: list):
+    mean = sum(numbers) / len(numbers)
+    return f"{len(numbers)} numbers, mean {mean}, min {min(numbers)}, max {max(numbers)}"
+
+def main():
+    inputs = input_from_user(5)             # store return value
+    analyze(inputs)                         # pass as argument
+
+main()
+```
+

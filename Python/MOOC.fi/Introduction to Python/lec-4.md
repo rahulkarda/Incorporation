@@ -184,6 +184,14 @@ def ask_for_name() -> str:    # -> str hints the return type
 ```
 Wrong types still run — hints only help readers and static analysis tools.
 
+## Return Type Hint
+`->` hints the return type — for readability, autocomplete, and static analysis. Not enforced at runtime.
+
+```python
+def join(first: int, second: int) -> float:
+    return float(first + second)
+```
+
 ## pass
 Placeholder statement — does nothing, but satisfies Python’s requirement for an indented block.
 
@@ -428,3 +436,29 @@ def main():
 main()
 ```
 
+## Implicit None Return
+Functions without an explicit `return` implicitly return `None`.
+
+```python
+def greet():
+    print(“Hello”)
+
+x = greet()   # prints “Hello”
+print(x)      # None
+```
+
+## String → List Trick
+Convert a string to a list to mutate characters (strings are immutable):
+
+```python
+name = “peter”
+chars = list(name)      # ['p', 'e', 't', 'e', 'r']
+chars[0] = “P”
+name = “”.join(chars)   # “Peter”
+```
+
+Capitalize first letter with slicing:
+```python
+name = “anne”
+name = name[0].upper() + name[1:]   # “Anne”
+```
